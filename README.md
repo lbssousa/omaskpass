@@ -125,9 +125,10 @@ The flake also has modules that do the per-user steps below, both as
 - `nixosModules.default`: installs the package, sets `SSH_ASKPASS`
   (`programs.ssh.askPassword`) and `SSH_ASKPASS_REQUIRE`
   (`programs.omaskpass.require`) for every session, and links the plugin
-  for every user (a systemd user service, at every login; a folder of
-  your own already there, or a link elsewhere, stays as it is). Enable
-  the plugin in the shell yourself, or with the Home Manager module.
+  for every user (a systemd user service, at every login, that only ever
+  moves the link it made itself; a folder of your own there, or a link
+  of your own, stays as it is). Enable the plugin in the shell yourself,
+  or with the Home Manager module.
 
 ```nix
 {

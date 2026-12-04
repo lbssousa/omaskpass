@@ -50,9 +50,10 @@ in
 
     # Third-party shell plugins are only discovered in
     # ~/.config/omarchy/plugins/. At every login, the plugin's folder there is
-    # linked to the package, or a link made for an older package is moved;
+    # linked to the package where nothing is, or the link this service made
+    # last (recorded in ~/.local/state/omarchy-plugin-link/) is moved to it;
     # anything else there (a checkout, a copy with local edits, a link of the
-    # user's own) stays as it is.
+    # user's own, pinned or not) stays as it is.
     systemd.user.services."omarchy-plugin-link-${pluginId}" = {
       description = "Link the ${pluginId} Omarchy shell plugin";
       wantedBy = [ "default.target" ];
@@ -64,6 +65,7 @@ in
           "%h/.config/omarchy/plugins/${pluginId}"
           "${cfg.package}/share/omaskpass/plugin"
           builtins.storeDir
+          "%S/omarchy-plugin-link/${pluginId}"
         ];
       };
     };
