@@ -37,6 +37,11 @@
       # Building the package runs the test suite (cargo test).
       checks = forAllSystems (pkgs: {
         inherit (self.packages.${pkgs.stdenv.hostPlatform.system}) omaskpass;
+        # The NixOS module's plugin link (nix/link-plugin.sh).
+        link-plugin = pkgs.runCommand "link-plugin-test" { } ''
+          ${pkgs.bash}/bin/bash ${./nix/link-plugin.test.sh} ${./nix/link-plugin.sh}
+          touch $out
+        '';
       });
 
       devShells = forAllSystems (pkgs: {

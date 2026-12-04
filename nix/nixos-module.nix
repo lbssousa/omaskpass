@@ -49,9 +49,23 @@ in
     environment.variables.SSH_ASKPASS_REQUIRE = cfg.require;
 
     # Third-party shell plugins are only discovered in
-    # ~/.config/omarchy/plugins/.
-    systemd.user.tmpfiles.rules = [
-      "L+ %h/.config/omarchy/plugins/${pluginId} - - - - ${cfg.package}/share/omaskpass/plugin"
-    ];
+    # ~/.config/omarchy/plugins/. At every login, the plugin's folder there is
+    # linked to the package, or a link made for an older package is moved;
+    # anything else there (a checkout, a copy with local edits, a link of the
+    # user's own) stays as it is.
+    systemd.user.services."omarchy-plugin-link-${pluginId}" = {
+      description = "Link the ${pluginId} Omarchy shell plugin";
+      wantedBy = [ "default.target" ];
+      serviceConfig = {
+        Type = "oneshot";
+        ExecStart = lib.escapeShellArgs [
+          "${pkgs.bash}/bin/bash"
+          "${./link-plugin.sh}"
+          "%h/.config/omarchy/plugins/${pluginId}"
+          "${cfg.package}/share/omaskpass/plugin"
+          builtins.storeDir
+        ];
+      };
+    };
   };
 }
