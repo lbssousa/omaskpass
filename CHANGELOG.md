@@ -7,6 +7,20 @@ tagged.
 
 ## [Unreleased]
 
+### Fixed
+- The NixOS module no longer replaces what is already at
+  `~/.config/omarchy/plugins/<id>`. Its `L+` tmpfiles rule removed an
+  existing checkout, with any local files or edits, to put its link there.
+  A systemd user service now makes the link at login only where nothing is
+  (never replacing what appears meanwhile), and moves only the link it made
+  itself, recorded in `~/.local/state/omarchy-plugin-link/<id>`. A real
+  folder or a link of your own, even one pinned to a package in the Nix
+  store, stays. Found in the Omarchy plugin marketplace's review.
+- Upgrading from the `L+` rule: its link isn't recorded, so the service
+  leaves it until the package it points at is garbage-collected, then moves
+  it. To switch at once, remove `~/.config/omarchy/plugins/<id>` and log in
+  again (or run `systemctl --user start omarchy-plugin-link-<id>`).
+
 ## [0.4.5] - 2026-11-12
 
 ### Fixed
