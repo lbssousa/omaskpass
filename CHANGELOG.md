@@ -7,6 +7,8 @@ tagged.
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-12-13
+
 ### Added
 - The dialog can save a key's passphrase in your keyring (GNOME Keyring, oo7,
   KWallet or any other Secret Service), and omaskpass then answers without
