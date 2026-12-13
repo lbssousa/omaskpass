@@ -29,9 +29,11 @@ fuzz_target!(|text: &str| {
     // The request is always exactly one JSON line, and a question's prompt
     // keeps the same limits.
     for mode in [Mode::Passphrase, Mode::Confirm, Mode::Notify, Mode::Text] {
-        let line = encode_request(mode, text);
-        assert_eq!(line.iter().filter(|&&b| b == b'\n').count(), 1);
-        assert_eq!(line.last(), Some(&b'\n'));
+        for save in [false, true] {
+            let line = encode_request(mode, text, save);
+            assert_eq!(line.iter().filter(|&&b| b == b'\n').count(), 1);
+            assert_eq!(line.last(), Some(&b'\n'));
+        }
         let prompt = shown_prompt(mode, text);
         assert!(prompt.len() <= MAX_PROMPT_BYTES);
         assert!(prompt.lines().count() <= MAX_PROMPT_LINES);
