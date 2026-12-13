@@ -28,6 +28,7 @@ test_moves_the_link_it_made() {
   setup; ln -s "$old" "$link"; mkdir -p "$(dirname "$state")"; echo "$old" >"$state"
   run || fail "failed"
   points_to "$new"
+  no_leftovers
   [[ $(cat "$state") == "$new" ]] || fail "not recorded"
   [[ -d $old ]] || fail "touched the old target"
 }
@@ -82,20 +83,94 @@ test_keeps_a_file() {
   [[ ! -L $link && $(cat "$link") == x ]] || fail "replaced a file"
 }
 
-# Something appears at the link after the check: a stubbed mkdir makes it.
+# Runs the script with command $1 stubbed, to change things under it: $2 is
+# shell code run before each real call ($n counts the calls, from 1).
+run_racing() {
+  mkdir -p "$T/bin"
+  {
+    echo "#!$(command -v bash)"
+    printf 'PATH=%q link=%q T=%q\n' "$PATH" "$link" "$T"
+    echo 'n=$(( $(cat "$T/calls" 2>/dev/null || echo 0) + 1 )); echo $n >"$T/calls"'
+    echo "$2"
+    printf 'exec %q "$@"\n' "$(command -v "$1")"
+  } >"$T/bin/$1"
+  chmod +x "$T/bin/$1"
+  PATH=$T/bin:$PATH run
+}
+made_link() { ln -s "$old" "$link"; mkdir -p "$(dirname "$state")"; echo "$old" >"$state"; }
+no_leftovers() { [[ $(ls -A "$T/home/plugins") == id ]] || fail "left $(ls -A "$T/home/plugins")"; }
+
+# Something appears at the link after the check.
 test_never_overwrites_what_appears_meanwhile() {
-  setup; mkdir -p "$T/bin"
-  printf '#!%s\n%q "$@"\necho mine >%q\n' "$(command -v bash)" "$(command -v mkdir)" "$link" >"$T/bin/mkdir"
-  chmod +x "$T/bin/mkdir"
-  PATH=$T/bin:$PATH run || fail "failed"
+  setup
+  run_racing ln 'echo mine >"$link"' || fail "failed"
   [[ ! -L $link && $(cat "$link") == mine ]] || fail "overwrote it"
   [[ ! -e $state ]] || fail "recorded a link it didn't make"
+}
+
+test_makes_no_link_inside_a_directory_that_appears_meanwhile() {
+  setup
+  run_racing ln 'mkdir "$link"' || fail "failed"
+  [[ -d $link && ! -L $link && -z $(ls -A "$link") ]] || fail "touched the directory"
+  [[ ! -e $state ]] || fail "recorded a link it didn't make"
+}
+
+test_puts_back_a_directory_that_replaced_the_link_meanwhile() {
+  setup; made_link
+  run_racing mv '[ $n = 1 ] && { rm "$link"; mkdir "$link"; echo edit >"$link/Main.qml"; }' || fail "failed"
+  [[ ! -L $link && $(cat "$link/Main.qml") == edit ]] || fail "lost the directory"
+  [[ $(cat "$state") == "$old" ]] || fail "recorded a link it didn't make"
+  no_leftovers
+}
+
+test_puts_back_a_link_that_replaced_it_meanwhile() {
+  setup; made_link; mkdir "$T/checkout"
+  run_racing mv '[ $n = 1 ] && ln -sfT "$T/checkout" "$link"' || fail "failed"
+  points_to "$T/checkout"
+  no_leftovers
+}
+
+test_leaves_a_link_removed_meanwhile() {
+  setup; made_link
+  run_racing mv '[ $n = 1 ] && rm "$link"' || fail "failed"
+  [[ ! -e $link && ! -L $link ]] || fail "made it again"
+  [[ -z $(ls -A "$T/home/plugins") ]] || fail "left a temporary folder"
+}
+
+# Changed before the swap (a directory) and again before it's put back.
+test_deletes_nothing_when_it_keeps_changing() {
+  setup; made_link
+  run_racing mv 'case $n in
+    1) rm "$link"; mkdir "$link"; echo one >"$link/Main.qml";;
+    2) rm "$link"; echo two >"$link";;
+  esac' || fail "failed"
+  [[ $(cat "$link/Main.qml") == one ]] || fail "lost the first"
+  [[ $(cat "$T"/home/plugins/.id.*/link) == two ]] || fail "lost the second"
+}
+
+test_puts_it_back_when_the_new_link_is_gone() {
+  setup; made_link
+  run_racing mv 'case $n in
+    1) rm "$link"; echo mine >"$link";;
+    2) rm "$link";;
+  esac' || fail "failed"
+  [[ ! -L $link && $(cat "$link") == mine ]] || fail "lost it"
+  no_leftovers
+}
+
+# An old mv, or a file system that can't swap.
+test_leaves_the_link_when_it_cannot_swap() {
+  setup; made_link
+  run_racing mv '[ "$2" = --exchange ] && exit 1' || fail "failed"
+  points_to "$old"
+  [[ $(cat "$state") == "$old" ]] || fail "recorded a move it didn't make"
+  no_leftovers
 }
 
 test_second_run_changes_nothing() {
   setup; run; before=$(stat -c %i "$link"); run || fail "failed"
   [[ $(stat -c %i "$link") == "$before" ]] || fail "relinked an up-to-date link"
-  [[ -z $(find "$T/home/plugins" -name 'id.new.*') ]] || fail "left a temporary link"
+  no_leftovers
 }
 
 for t in $(declare -F | awk '{print $3}' | grep '^test_'); do
