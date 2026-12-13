@@ -24,12 +24,12 @@ Item {
   property int shakeOffset: 0
 
   property string fontFamily: Style.font.menuFamily
-  property color accent: Color.polkit.accent
-  property color background: Color.polkit.background
-  property color foreground: Color.polkit.text
-  property color textError: Color.polkit.textError
-  property var borderSpec: Border.surfaceSpec("polkit", errorFlash ? "border-error" : "border", errorFlash ? Color.polkit.borderError : Color.polkit.border, Math.max(1, Style.space(2)), "border-alpha")
-  property color scrim: Color.polkit.scrim
+  property color accent: Commons.Color.polkit.accent
+  property color background: Commons.Color.polkit.background
+  property color foreground: Commons.Color.polkit.text
+  property color textError: Commons.Color.polkit.textError
+  property var borderSpec: Border.surfaceSpec("polkit", errorFlash ? "border-error" : "border", errorFlash ? Commons.Color.polkit.borderError : Commons.Color.polkit.border, Math.max(1, Style.space(2)), "border-alpha")
+  property color scrim: Commons.Color.polkit.scrim
   readonly property int contentMargin: Style.spacing.panelPadding
   readonly property int fieldHeight: Math.max(Style.space(42), Style.spacing.controlHeight)
   // OpenSSH's notifier for FIDO keys: "Confirm user presence for key …".

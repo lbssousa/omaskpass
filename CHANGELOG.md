@@ -8,6 +8,9 @@ tagged.
 ## [Unreleased]
 
 ### Fixed
+- The dialog's colours no longer depend on which `Color` QML picks: Qt 6.12
+  has one of its own, which could hide the shell's and leave the dialog
+  black. Seen only outside the shell (`just dev`).
 - The NixOS module no longer replaces what is already at
   `~/.config/omarchy/plugins/<id>`. Its `L+` tmpfiles rule removed an
   existing checkout, with any local files or edits, to put its link there.
