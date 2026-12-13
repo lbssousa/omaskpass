@@ -4,5 +4,6 @@
   "askpass.allow": "אישור",
   "askpass.dismiss": "סגירה",
   "askpass.passphrase": "ביטוי סיסמה",
-  "askpass.pin": "PIN"
+  "askpass.pin": "PIN",
+  "askpass.save": "שמירה במנהל הסיסמאות"
 }

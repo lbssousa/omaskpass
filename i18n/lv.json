@@ -4,5 +4,6 @@
   "askpass.allow": "Atļaut",
   "askpass.dismiss": "Aizvērt",
   "askpass.passphrase": "Ieejas frāze",
-  "askpass.pin": "PIN"
+  "askpass.pin": "PIN",
+  "askpass.save": "Saglabāt paroļu pārvaldniekā"
 }

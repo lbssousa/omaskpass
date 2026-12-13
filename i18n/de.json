@@ -4,5 +4,6 @@
   "askpass.allow": "Erlauben",
   "askpass.dismiss": "Verwerfen",
   "askpass.passphrase": "Passphrase",
-  "askpass.pin": "PIN"
+  "askpass.pin": "PIN",
+  "askpass.save": "Im Passwort-Manager speichern"
 }

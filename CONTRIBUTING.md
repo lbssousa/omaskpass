@@ -65,8 +65,11 @@ or dependencies, and must pass too.
   New results, errors and surprises must deny, and tests must say so.
 - **Untrusted text:** text that reaches the dialog goes through
   `text::sanitize_prompt` and is rendered as `Text.PlainText`.
-- **Protocol:** changes to the binary ↔ plugin protocol bump
-  `request::PROTOCOL_VERSION` and the plugin's `protocolVersion` together.
+- **Protocol:** bump `request::PROTOCOL_VERSION` and the plugin's
+  `protocolVersion` together when one half could misread the other.
+  Optional fields that the other half can ignore don't need it.
+- **Keyring:** tests never touch the user's. They set
+  `OMASKPASS_SECRET_TOOL`.
 
 ## Releases
 

@@ -22,12 +22,13 @@ fuzz_target!(|data: &[u8]| {
             continue;
         };
         match outcome {
-            Outcome::Passphrase(pw) => {
+            Outcome::Passphrase { secret: pw, save } => {
                 assert!(
                     matches!(mode, Mode::Passphrase | Mode::Text),
                     "only a passphrase prompt or a question prints"
                 );
                 assert!(granting_text, "a grant needs an \"ok\" result");
+                assert!(!save || mode == Mode::Passphrase, "answers are never saved");
                 // Percent-decoding only ever shrinks its input.
                 assert!(pw.len() <= end);
             }

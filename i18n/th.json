@@ -4,5 +4,6 @@
   "askpass.allow": "อนุญาต",
   "askpass.dismiss": "ปิด",
   "askpass.passphrase": "รหัสผ่าน",
-  "askpass.pin": "PIN"
+  "askpass.pin": "PIN",
+  "askpass.save": "บันทึกในตัวจัดการรหัสผ่าน"
 }

@@ -4,5 +4,6 @@
   "askpass.allow": "İzin ver",
   "askpass.dismiss": "Kapat",
   "askpass.passphrase": "Parola Cümlesi",
-  "askpass.pin": "PIN"
+  "askpass.pin": "PIN",
+  "askpass.save": "Parola yöneticisine kaydet"
 }

@@ -4,5 +4,6 @@
   "askpass.allow": "Leisti",
   "askpass.dismiss": "Uždaryti",
   "askpass.passphrase": "Slaptafrazė",
-  "askpass.pin": "PIN"
+  "askpass.pin": "PIN",
+  "askpass.save": "Įrašyti slaptažodžių tvarkytuvėje"
 }

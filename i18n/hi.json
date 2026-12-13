@@ -4,5 +4,6 @@
   "askpass.allow": "अनुमति दें",
   "askpass.dismiss": "खारिज करें",
   "askpass.passphrase": "पासफ़्रेज़",
-  "askpass.pin": "PIN"
+  "askpass.pin": "PIN",
+  "askpass.save": "पासवर्ड मैनेजर में सहेजें"
 }

@@ -4,5 +4,6 @@
   "askpass.allow": "Zezwól",
   "askpass.dismiss": "Zamknij",
   "askpass.passphrase": "Hasło",
-  "askpass.pin": "PIN"
+  "askpass.pin": "PIN",
+  "askpass.save": "Zapisz w menedżerze haseł"
 }

@@ -4,5 +4,6 @@
   "askpass.allow": "Ceadaigh",
   "askpass.dismiss": "Díbh",
   "askpass.passphrase": "Frása faire",
-  "askpass.pin": "PIN"
+  "askpass.pin": "PIN",
+  "askpass.save": "Sábháil sa bhainisteoir pasfhocal"
 }

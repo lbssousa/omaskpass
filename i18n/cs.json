@@ -4,5 +4,6 @@
   "askpass.allow": "Povolit",
   "askpass.dismiss": "Zavřít",
   "askpass.passphrase": "Heslová fráze",
-  "askpass.pin": "PIN"
+  "askpass.pin": "PIN",
+  "askpass.save": "Uložit do správce hesel"
 }

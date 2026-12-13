@@ -4,5 +4,6 @@
   "askpass.allow": "Разрешить",
   "askpass.dismiss": "Закрыть",
   "askpass.passphrase": "Кодовая фраза",
-  "askpass.pin": "PIN"
+  "askpass.pin": "PIN",
+  "askpass.save": "Сохранить в менеджере паролей"
 }

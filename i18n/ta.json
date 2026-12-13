@@ -4,5 +4,6 @@
   "askpass.allow": "அனுமதி",
   "askpass.dismiss": "மூடு",
   "askpass.passphrase": "கடவுச்சொற்றொடர்",
-  "askpass.pin": "PIN"
+  "askpass.pin": "PIN",
+  "askpass.save": "கடவுச்சொல் நிர்வாகியில் சேமி"
 }

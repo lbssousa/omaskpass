@@ -4,5 +4,6 @@
   "askpass.allow": "許可",
   "askpass.dismiss": "閉じる",
   "askpass.passphrase": "パスフレーズ",
-  "askpass.pin": "PIN"
+  "askpass.pin": "PIN",
+  "askpass.save": "パスワードマネージャーに保存"
 }

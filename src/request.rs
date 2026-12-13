@@ -5,7 +5,8 @@ use serde::Serialize;
 use crate::text::{MAX_PROMPT_BYTES, MAX_PROMPT_LINES, sanitize_prompt, sanitize_prompt_within};
 
 /// Protocol version spoken with the plugin; a plugin from another version
-/// rejects the request instead of misreading the answer.
+/// rejects the request instead of misreading the answer. Optional fields
+/// that the other side can ignore (`save`) don't change it.
 pub const PROTOCOL_VERSION: u32 = 3;
 
 /// What OpenSSH wants from this call, from `SSH_ASKPASS_PROMPT` and, for
@@ -111,6 +112,9 @@ struct Request<'a> {
     v: u32,
     mode: &'static str,
     prompt: &'a str,
+    /// Offer to save the passphrase in the keyring. Left out otherwise.
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    save: bool,
 }
 
 /// The prompt as the dialog gets it: cleaned (see [`sanitize_prompt`]),
@@ -123,13 +127,14 @@ pub fn shown_prompt(mode: Mode, prompt: &str) -> String {
 }
 
 /// One NDJSON request line for the plugin, with the [`shown_prompt`]; the
-/// JSON encoding keeps it on one line.
-pub fn encode_request(mode: Mode, prompt: &str) -> Vec<u8> {
+/// JSON encoding keeps it on one line. `save` offers to save the passphrase.
+pub fn encode_request(mode: Mode, prompt: &str, save: bool) -> Vec<u8> {
     let prompt = shown_prompt(mode, prompt);
     let req = Request {
         v: PROTOCOL_VERSION,
         mode: mode.as_str(),
         prompt: &prompt,
+        save,
     };
     // Serializing a struct of strings can't fail.
     let mut line = serde_json::to_vec(&req).expect("request serializes");
@@ -239,7 +244,7 @@ mod tests {
              {others}\n\
              Are you sure you want to continue connecting (yes/no/[fingerprint])? "
         );
-        let line = encode_request(Mode::Text, &prompt);
+        let line = encode_request(Mode::Text, &prompt, false);
         let v: serde_json::Value = serde_json::from_slice(&line).unwrap();
         let shown = v["prompt"].as_str().unwrap();
         assert_eq!(shown.lines().count(), crate::text::MAX_PROMPT_LINES);
@@ -254,7 +259,7 @@ mod tests {
             "{}\nAre you sure you want to continue connecting (yes/no)?",
             "x".repeat(10_000)
         );
-        let line = encode_request(Mode::Text, &long);
+        let line = encode_request(Mode::Text, &long, false);
         let v: serde_json::Value = serde_json::from_slice(&line).unwrap();
         let shown = v["prompt"].as_str().unwrap();
         assert_eq!(shown.len(), crate::text::MAX_PROMPT_BYTES);
@@ -263,7 +268,7 @@ mod tests {
 
     #[test]
     fn a_question_alone_is_shown_alone() {
-        let line = encode_request(Mode::Text, "Please type 'yes' or 'no': ");
+        let line = encode_request(Mode::Text, "Please type 'yes' or 'no': ", false);
         assert_eq!(
             line,
             b"{\"v\":3,\"mode\":\"text\",\"prompt\":\"Please type 'yes' or 'no':\"}\n"
@@ -275,6 +280,7 @@ mod tests {
         let line = encode_request(
             Mode::Text,
             "host '\u{202E}evil'\r\n\n\nAre you sure you want to continue connecting (yes/no)?",
+            false,
         );
         let v: serde_json::Value = serde_json::from_slice(&line).unwrap();
         assert_eq!(
@@ -285,7 +291,7 @@ mod tests {
 
     #[test]
     fn request_line() {
-        let line = encode_request(Mode::Notify, "Confirm user presence for key");
+        let line = encode_request(Mode::Notify, "Confirm user presence for key", false);
         assert_eq!(
             line,
             b"{\"v\":3,\"mode\":\"notify\",\"prompt\":\"Confirm user presence for key\"}\n"
@@ -293,8 +299,17 @@ mod tests {
     }
 
     #[test]
+    fn saving_is_only_mentioned_when_offered() {
+        let line = encode_request(Mode::Passphrase, "p", true);
+        assert_eq!(
+            line,
+            b"{\"v\":3,\"mode\":\"passphrase\",\"prompt\":\"p\",\"save\":true}\n"
+        );
+    }
+
+    #[test]
     fn request_is_a_single_line_whatever_the_prompt_holds() {
-        let line = encode_request(Mode::Confirm, "a\nb\r\nc\u{2028}d\"\\e\u{0}");
+        let line = encode_request(Mode::Confirm, "a\nb\r\nc\u{2028}d\"\\e\u{0}", false);
         assert_eq!(line.iter().filter(|&&b| b == b'\n').count(), 1);
         assert_eq!(line.last(), Some(&b'\n'));
         let v: serde_json::Value = serde_json::from_slice(&line).unwrap();
@@ -308,7 +323,7 @@ mod tests {
     #[test]
     fn request_prompt_is_sanitized_and_bounded() {
         let long = "x".repeat(10_000);
-        let line = encode_request(Mode::Passphrase, &format!("\u{202E}{long}"));
+        let line = encode_request(Mode::Passphrase, &format!("\u{202E}{long}"), false);
         let v: serde_json::Value = serde_json::from_slice(&line).unwrap();
         let prompt = v["prompt"].as_str().unwrap();
         assert!(!prompt.contains('\u{202E}'));

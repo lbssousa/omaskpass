@@ -4,5 +4,6 @@
   "askpass.allow": "سماح",
   "askpass.dismiss": "تجاهل",
   "askpass.passphrase": "عبارة المرور",
-  "askpass.pin": "PIN"
+  "askpass.pin": "PIN",
+  "askpass.save": "الحفظ في مدير كلمات المرور"
 }

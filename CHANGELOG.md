@@ -7,7 +7,23 @@ tagged.
 
 ## [Unreleased]
 
+### Added
+- The dialog can save a key's passphrase in your keyring (GNOME Keyring, oo7,
+  KWallet or any other Secret Service), and omaskpass then answers without
+  asking. It's off until you turn it on in the prompt, and it uses the same
+  entries as GNOME's SSH agent: passphrases saved there now work here too,
+  and the other way round. A passphrase is only saved, or used, after it
+  unlocks the key. PINs and server passwords are never saved. See "Saved
+  passphrases" in the README, which also says how to turn it off.
+
+### Changed
+- The Arch package now depends on `libsecret` (for `secret-tool`) and
+  `openssh` (for `ssh-keygen`).
+
 ### Fixed
+- The dialog's colours no longer depend on which `Color` QML picks: Qt 6.12
+  has one of its own, which could hide the shell's and leave the dialog
+  black. Seen only outside the shell (`just dev`).
 - The NixOS module no longer replaces what is already at
   `~/.config/omarchy/plugins/<id>`. Its `L+` tmpfiles rule removed an
   existing checkout, with any local files or edits, to put its link there.

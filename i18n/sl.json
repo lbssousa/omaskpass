@@ -4,5 +4,6 @@
   "askpass.allow": "Dovoli",
   "askpass.dismiss": "Opusti",
   "askpass.passphrase": "Geselna fraza",
-  "askpass.pin": "PIN"
+  "askpass.pin": "PIN",
+  "askpass.save": "Shrani v upravitelja gesel"
 }

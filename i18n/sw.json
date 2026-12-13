@@ -4,5 +4,6 @@
   "askpass.allow": "Ruhusu",
   "askpass.dismiss": "Ondoa",
   "askpass.passphrase": "Kauli ya siri",
-  "askpass.pin": "PIN"
+  "askpass.pin": "PIN",
+  "askpass.save": "Hifadhi kwenye kidhibiti cha nywila"
 }

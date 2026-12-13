@@ -4,5 +4,6 @@
   "askpass.allow": "Να επιτρέπεται",
   "askpass.dismiss": "Απόρριψη",
   "askpass.passphrase": "Φράση πρόσβασης",
-  "askpass.pin": "PIN"
+  "askpass.pin": "PIN",
+  "askpass.save": "Αποθήκευση στον διαχειριστή κωδικών"
 }

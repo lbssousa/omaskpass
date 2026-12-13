@@ -4,5 +4,6 @@
   "askpass.allow": "Luba",
   "askpass.dismiss": "Sulge",
   "askpass.passphrase": "Paroolifraas",
-  "askpass.pin": "PIN"
+  "askpass.pin": "PIN",
+  "askpass.save": "Salvesta paroolihaldurisse"
 }

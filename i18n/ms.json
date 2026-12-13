@@ -4,5 +4,6 @@
   "askpass.allow": "Benarkan",
   "askpass.dismiss": "Tutup",
   "askpass.passphrase": "Frasa Laluan",
-  "askpass.pin": "PIN"
+  "askpass.pin": "PIN",
+  "askpass.save": "Simpan dalam pengurus kata laluan"
 }

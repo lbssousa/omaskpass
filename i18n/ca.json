@@ -4,5 +4,6 @@
   "askpass.allow": "Permet",
   "askpass.dismiss": "Descarta",
   "askpass.passphrase": "Frase de pas",
-  "askpass.pin": "PIN"
+  "askpass.pin": "PIN",
+  "askpass.save": "Desa al gestor de contrasenyes"
 }

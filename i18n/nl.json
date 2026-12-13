@@ -4,5 +4,6 @@
   "askpass.allow": "Toestaan",
   "askpass.dismiss": "Sluiten",
   "askpass.passphrase": "Wachtwoordzin",
-  "askpass.pin": "PIN"
+  "askpass.pin": "PIN",
+  "askpass.save": "Opslaan in wachtwoordbeheerder"
 }
