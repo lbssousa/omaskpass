@@ -20,6 +20,13 @@ tagged.
   leaves it until the package it points at is garbage-collected, then moves
   it. To switch at once, remove `~/.config/omarchy/plugins/<id>` and log in
   again (or run `systemctl --user start omarchy-plugin-link-<id>`).
+- The NixOS module's link service no longer loses a race with whoever changes
+  `~/.config/omarchy/plugins/<id>` at the same moment. It doesn't make its
+  link inside a folder that just appeared there, and it moves its link with an
+  atomic swap, putting back what it finds if that isn't its link. Where `mv`
+  or the file system can't swap (coreutils before 9.5, some network file
+  systems), the link stays as it is. Found in the Omarchy plugin
+  marketplace's review of omapin, which shares the script.
 
 ## [0.4.5] - 2026-11-12
 
