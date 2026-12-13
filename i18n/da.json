@@ -4,5 +4,6 @@
   "askpass.allow": "Tillad",
   "askpass.dismiss": "Afvis",
   "askpass.passphrase": "Adgangssætning",
-  "askpass.pin": "PIN"
+  "askpass.pin": "PIN",
+  "askpass.save": "Gem i adgangskodehåndtering"
 }

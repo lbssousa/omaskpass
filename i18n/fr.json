@@ -4,5 +4,6 @@
   "askpass.allow": "Autoriser",
   "askpass.dismiss": "Ignorer",
   "askpass.passphrase": "Phrase secrète",
-  "askpass.pin": "PIN"
+  "askpass.pin": "PIN",
+  "askpass.save": "Enregistrer dans le gestionnaire de mots de passe"
 }

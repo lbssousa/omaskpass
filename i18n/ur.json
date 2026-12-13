@@ -4,5 +4,6 @@
   "askpass.allow": "اجازت دیں",
   "askpass.dismiss": "خارج کریں",
   "askpass.passphrase": "پاس فریز",
-  "askpass.pin": "PIN"
+  "askpass.pin": "PIN",
+  "askpass.save": "پاس ورڈ مینیجر میں محفوظ کریں"
 }

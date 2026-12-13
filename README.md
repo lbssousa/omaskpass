@@ -51,13 +51,43 @@ Stock OpenSSH also prints the touch request to the terminal, instead of
 running the askpass, whenever ssh runs in one, even with
 `SSH_ASKPASS_REQUIRE=prefer`.
 
+### Saved passphrases
+
+The dialog can save a key's passphrase in your keyring, and omaskpass then
+answers OpenSSH without asking. The option is off for every prompt until
+you turn it on (click it, or Tab and Space).
+
+- **Keyrings:** anything that provides the Secret Service
+  (`org.freedesktop.secrets`): GNOME Keyring, oo7, KWallet. omaskpass
+  reaches it through libsecret's `secret-tool`; `OMASKPASS_SECRET_TOOL`
+  picks another program. Without a keyring, the dialog asks as usual.
+- **Shared with GNOME:** entries are the same as those of GNOME's SSH agent
+  (`gcr-ssh-agent`), so each uses what the other saved.
+- **Only key passphrases:** when `ssh`, `ssh-add` or `ssh-keygen` ask for the
+  passphrase of an existing key file. PINs, server passwords and new
+  passphrases are never saved. `ssh` cuts long paths in its prompt, so the
+  option doesn't show for paths of 100 bytes or more; `ssh-add` doesn't.
+- **Wrong passphrases:** omaskpass tries the passphrase on the key
+  (`ssh-keygen -y`) before saving it, and again before using a saved one.
+  If it no longer unlocks the key, the dialog asks, and saving replaces it.
+  Each try takes as long as unlocking the key does.
+- **Forget one:** `secret-tool clear xdg:schema
+  org.freedesktop.Secret.Generic unique ssh-store:<path of the key>`, or
+  delete its "Unlock password for: …" entry in your keyring's app.
+- **Turn it off:** set `OMASKPASS_SECRET_TOOL` to nothing
+  (`OMASKPASS_SECRET_TOOL=`) next to `SSH_ASKPASS`.
+
+If your SSH agent is GNOME's, it asks for the keys in `~/.ssh` in its own
+dialog, not through omaskpass.
+
 ### Protocol between the two halves (v3)
 
-Request: `{"v":3,"mode":"passphrase"|"text"|"confirm"|"notify","prompt":"…"}`
+Request: `{"v":3,"mode":"passphrase"|"text"|"confirm"|"notify","prompt":"…","save"?}`
 
-Response: `{"result":"ok"|"cancel"|"busy"|"error","password"?,"message"?}`.
+Response: `{"result":"ok"|"cancel"|"busy"|"error","password"?,"save"?,"message"?}`.
 `password` (percent-encoded) is only sent in `passphrase` and `text`
-modes; in `text` mode it holds the answer to the question. The plugin
+modes; in `text` mode it holds the answer to the question. `save: true`
+offers to save the passphrase, and in the response asks for it. The plugin
 refuses other protocol versions and unknown modes.
 
 ### Security notes
@@ -69,6 +99,9 @@ vulnerability. In short:
   dumps and ptrace (non-dumpable). Every copy of the passphrase it makes
   lives in a zeroized buffer: the socket read buffer and the decoded
   passphrase. It writes to stdout unbuffered, so no stdio buffer keeps it.
+- **Saved passphrases:** only when you ask. They go to `secret-tool` and
+  `ssh-keygen` over pipes, never as arguments. Once saved, any program
+  running as you can read them while the keyring is unlocked.
 - **Socket:** it lives in the user's 0700 runtime directory, and the
   binary checks that the listening peer runs as the same user.
 - **Confirmations fail closed:** only a literal `ok` allows. **Deny** is

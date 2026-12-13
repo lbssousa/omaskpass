@@ -4,5 +4,6 @@
   "askpass.allow": "Permite",
   "askpass.dismiss": "Închide",
   "askpass.passphrase": "Frază de acces",
-  "askpass.pin": "PIN"
+  "askpass.pin": "PIN",
+  "askpass.save": "Salvează în managerul de parole"
 }

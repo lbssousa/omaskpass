@@ -4,5 +4,6 @@
   "askpass.allow": "Cho phép",
   "askpass.dismiss": "Đóng",
   "askpass.passphrase": "Cụm mật khẩu",
-  "askpass.pin": "PIN"
+  "askpass.pin": "PIN",
+  "askpass.save": "Lưu vào trình quản lý mật khẩu"
 }

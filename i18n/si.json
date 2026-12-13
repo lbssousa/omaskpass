@@ -4,5 +4,6 @@
   "askpass.allow": "ඉඩ දෙන්න",
   "askpass.dismiss": "ඉවතලන්න",
   "askpass.passphrase": "මුරවැකිය",
-  "askpass.pin": "PIN"
+  "askpass.pin": "PIN",
+  "askpass.save": "මුරපද කළමනාකරුවෙහි සුරකින්න"
 }

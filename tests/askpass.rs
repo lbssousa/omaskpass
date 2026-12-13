@@ -4,7 +4,7 @@ use std::io::{BufRead, BufReader, Read, Write};
 use std::os::unix::ffi::OsStrExt;
 use std::os::unix::net::UnixListener;
 use std::os::unix::process::ExitStatusExt;
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 use std::process::{Child, Command, Output, Stdio};
 use std::sync::mpsc;
 use std::thread;
@@ -72,7 +72,9 @@ fn fake_dialog(answer: Answer) -> FakeDialog {
 
 fn command(socket: &PathBuf, hint: Option<&str>) -> Command {
     let mut cmd = Command::new(BIN);
+    // Never the real secret-tool: tests must not touch the user's keyring.
     cmd.env("OMASKPASS_SOCKET", socket)
+        .env("OMASKPASS_SECRET_TOOL", "/nonexistent/secret-tool")
         .env_remove("SSH_ASKPASS_PROMPT")
         .stdin(Stdio::null())
         .stdout(Stdio::piped())
@@ -450,4 +452,271 @@ fn the_process_is_not_dumpable() {
     kill_with(&child, "KILL");
     let _ = child.wait();
     assert!(mem.is_err(), "the process's memory must not be readable");
+}
+
+/// A throwaway key with a passphrase, and a fake secret-tool that logs its
+/// arguments, one call per line, keeps what it's given to store, and runs
+/// `body` (shell) to answer.
+struct FakeKeyring {
+    dir: tempfile::TempDir,
+}
+
+const SECRET: &str = "sé %cret";
+const SAVE_REPLY: &str = r#"{"result":"ok","password":"s%C3%A9%20%25cret","save":true}"#;
+const FOUND: &str = r#"[ "$1" = lookup ] && printf 's\303\251 %%cret'; exit 0"#;
+const STALE: &str = r#"[ "$1" = lookup ] && printf old; exit 0"#;
+const NOT_FOUND: &str = r#"[ "$1" = store ]"#;
+const BROKEN: &str = "echo 'secret-tool: Cannot autolaunch D-Bus' >&2; exit 1";
+
+fn fake_keyring(body: &str) -> FakeKeyring {
+    let dir = tempfile::tempdir().unwrap();
+    let made = Command::new("ssh-keygen")
+        .args(["-q", "-t", "ed25519", "-a", "1", "-N", SECRET, "-f"])
+        .arg(dir.path().join("id"))
+        .status()
+        .expect("ssh-keygen must be installed");
+    assert!(made.success());
+    let tool = dir.path().join("secret-tool");
+    let home = dir.path().display();
+    let script = format!(
+        "#!/bin/sh\necho \"$*\" >> '{home}/calls'\n\
+         [ \"$1\" = store ] && cat > '{home}/stored'\n{body}\n"
+    );
+    // Written by another process: a file this one has open for writing can be
+    // inherited by a test forking at that moment, and then it can't run
+    // ("text file busy").
+    let mut writer = Command::new("/bin/sh")
+        .args(["-c", "cat > \"$0\" && chmod 755 \"$0\""])
+        .arg(&tool)
+        .stdin(Stdio::piped())
+        .spawn()
+        .unwrap();
+    let mut input = writer.stdin.take().unwrap();
+    input.write_all(script.as_bytes()).unwrap();
+    drop(input);
+    assert!(writer.wait().unwrap().success());
+    FakeKeyring { dir }
+}
+
+impl FakeKeyring {
+    fn key(&self) -> String {
+        self.dir.path().join("id").display().to_string()
+    }
+
+    fn command(&self, socket: &PathBuf) -> Command {
+        let mut cmd = command(socket, None);
+        cmd.env("OMASKPASS_SECRET_TOOL", self.dir.path().join("secret-tool"));
+        cmd
+    }
+
+    fn ask(&self, dialog: &FakeDialog, prompt: &str) -> Output {
+        self.command(&dialog.socket).arg(prompt).output().unwrap()
+    }
+
+    /// Asks the way ssh does.
+    fn ssh(&self, dialog: &FakeDialog) -> Output {
+        self.ask(
+            dialog,
+            &format!("Enter passphrase for key '{}': ", self.key()),
+        )
+    }
+
+    fn lookup(&self) -> String {
+        format!(
+            "lookup xdg:schema org.freedesktop.Secret.Generic unique ssh-store:{}",
+            self.key()
+        )
+    }
+
+    fn store(&self) -> String {
+        let key = self.key();
+        format!(
+            "store --label=Unlock password for: {key} --collection=default \
+             xdg:schema org.freedesktop.Secret.Generic unique ssh-store:{key}"
+        )
+    }
+
+    fn calls(&self) -> Vec<String> {
+        std::fs::read_to_string(self.dir.path().join("calls"))
+            .unwrap_or_default()
+            .lines()
+            .map(str::to_string)
+            .collect()
+    }
+
+    fn stored(&self) -> Option<String> {
+        std::fs::read_to_string(self.dir.path().join("stored")).ok()
+    }
+}
+
+#[test]
+fn a_saved_passphrase_answers_without_a_dialog() {
+    let keyring = fake_keyring(FOUND);
+    let no_dialog = keyring.dir.path().join("nothing.sock");
+    for prompt in [
+        format!("Enter passphrase for key '{}': ", keyring.key()),
+        format!("Enter passphrase for {}: ", keyring.key()),
+        format!("Enter passphrase for \"{}\": ", keyring.key()),
+    ] {
+        let out = keyring.command(&no_dialog).arg(&prompt).output().unwrap();
+        assert!(out.status.success(), "{prompt}");
+        assert_eq!(out.stdout, SECRET.as_bytes(), "{prompt}");
+        assert!(out.stderr.is_empty(), "{prompt}");
+    }
+    assert_eq!(keyring.calls(), vec![keyring.lookup(); 3], "nothing saved");
+}
+
+#[test]
+fn a_saved_passphrase_that_is_wrong_is_never_used() {
+    let keyring = fake_keyring(STALE);
+    let dialog = fake_dialog(Answer::Line(SAVE_REPLY.into()));
+    let out = keyring.ssh(&dialog);
+    assert_eq!(out.stdout, SECRET.as_bytes(), "the dialog's answer");
+    assert_eq!(request(&dialog)["save"], true);
+    assert_eq!(keyring.stored().as_deref(), Some(SECRET), "and replaced");
+    let log = String::from_utf8(out.stderr).unwrap();
+    assert!(log.contains("doesn't unlock") && !log.contains("old"));
+}
+
+#[test]
+fn the_passphrase_is_saved_when_asked() {
+    let keyring = fake_keyring(NOT_FOUND);
+    let dialog = fake_dialog(Answer::Line(SAVE_REPLY.into()));
+    let out = keyring.ssh(&dialog);
+    assert!(out.status.success());
+    assert_eq!(out.stdout, SECRET.as_bytes());
+    assert!(out.stderr.is_empty());
+    assert_eq!(request(&dialog)["save"], true);
+    assert_eq!(keyring.calls(), [keyring.lookup(), keyring.store()]);
+    assert_eq!(keyring.stored().as_deref(), Some(SECRET));
+}
+
+#[test]
+fn it_is_not_saved_unless_asked() {
+    for reply in [
+        r#"{"result":"ok","password":"s%C3%A9%20%25cret"}"#,
+        r#"{"result":"ok","password":"s%C3%A9%20%25cret","save":false}"#,
+        r#"{"result":"cancel","save":true}"#,
+    ] {
+        let keyring = fake_keyring(NOT_FOUND);
+        keyring.ssh(&fake_dialog(Answer::Line(reply.into())));
+        assert_eq!(keyring.calls(), [keyring.lookup()], "{reply}");
+    }
+}
+
+#[test]
+fn a_wrong_passphrase_is_not_saved() {
+    let keyring = fake_keyring(NOT_FOUND);
+    let dialog = fake_dialog(Answer::Line(
+        r#"{"result":"ok","password":"typo","save":true}"#.into(),
+    ));
+    let out = keyring.ssh(&dialog);
+    assert!(out.status.success(), "ssh is the one to refuse it");
+    assert_eq!(out.stdout, b"typo");
+    assert_eq!(keyring.calls(), [keyring.lookup()]);
+}
+
+#[test]
+fn ssh_add_asking_again_is_not_answered_by_the_keyring() {
+    let keyring = fake_keyring(FOUND);
+    let dialog = fake_dialog(Answer::Line(SAVE_REPLY.into()));
+    keyring.ask(
+        &dialog,
+        &format!("Bad passphrase, try again for {}: ", keyring.key()),
+    );
+    assert_eq!(request(&dialog)["save"], true);
+    assert_eq!(keyring.calls(), [keyring.store()]);
+}
+
+#[test]
+fn nothing_but_a_key_passphrase_reaches_the_keyring() {
+    let keyring = fake_keyring(FOUND);
+    let key = keyring.key();
+    for prompt in [
+        format!("Enter PIN for ED25519-SK key {key}: "),
+        format!("(u@host) Enter passphrase for key '{key}': "),
+        format!("Enter passphrase for \"{key}\" (empty for no passphrase): "),
+        format!("Enter passphrase for key '{key}.gone': "),
+        "u@host's password: ".into(),
+    ] {
+        let dialog = fake_dialog(Answer::Line(SAVE_REPLY.into()));
+        let out = keyring.ask(&dialog, &prompt);
+        assert_eq!(out.stdout, SECRET.as_bytes(), "{prompt}");
+        assert!(request(&dialog).get("save").is_none(), "{prompt}");
+    }
+    for hint in ["confirm", "none"] {
+        let dialog = fake_dialog(Answer::Line(SAVE_REPLY.into()));
+        let out = keyring
+            .command(&dialog.socket)
+            .env("SSH_ASKPASS_PROMPT", hint)
+            .arg(format!("Enter passphrase for key '{key}': "))
+            .output()
+            .unwrap();
+        assert!(out.stdout.is_empty(), "{hint}");
+        assert!(request(&dialog).get("save").is_none(), "{hint}");
+    }
+    assert!(keyring.calls().is_empty());
+}
+
+#[test]
+fn a_keyring_that_fails_or_is_off_leaves_the_dialog() {
+    let broken = fake_keyring(BROKEN);
+    let tool = broken.dir.path().join("secret-tool");
+    for (tool, says) in [
+        (tool.as_path(), "Cannot autolaunch D-Bus"),
+        (Path::new("/nonexistent/secret-tool"), "in the keyring"),
+        (Path::new(""), ""),
+    ] {
+        let dialog = fake_dialog(Answer::Line(SAVE_REPLY.into()));
+        let out = broken
+            .command(&dialog.socket)
+            .env("OMASKPASS_SECRET_TOOL", tool)
+            .arg(format!("Enter passphrase for key '{}': ", broken.key()))
+            .output()
+            .unwrap();
+        assert!(out.status.success(), "{tool:?}");
+        assert_eq!(out.stdout, SECRET.as_bytes(), "{tool:?}");
+        assert!(request(&dialog).get("save").is_none(), "{tool:?}");
+        let log = String::from_utf8(out.stderr).unwrap();
+        assert!(log.contains(says), "{log}");
+        assert_eq!(log.is_empty(), says.is_empty(), "{log}");
+    }
+    assert!(broken.stored().is_none());
+}
+
+#[test]
+fn without_ssh_keygen_nothing_is_saved_or_used() {
+    let keyring = fake_keyring(FOUND);
+    let dialog = fake_dialog(Answer::Line(SAVE_REPLY.into()));
+    let out = keyring
+        .command(&dialog.socket)
+        .env("OMASKPASS_SSH_KEYGEN", "/nonexistent/ssh-keygen")
+        .arg(format!("Enter passphrase for key '{}': ", keyring.key()))
+        .output()
+        .unwrap();
+    assert_eq!(out.stdout, SECRET.as_bytes());
+    assert!(request(&dialog)["prompt"].is_string(), "it asked");
+    assert!(keyring.stored().is_none());
+}
+
+/// The whole way: OpenSSH itself runs the binary, for a prompt of its own.
+#[test]
+fn openssh_gets_the_saved_passphrase() {
+    let keyring = fake_keyring(FOUND);
+    let out = Command::new("ssh-keygen")
+        .env("OMASKPASS_SOCKET", keyring.dir.path().join("nothing.sock"))
+        .env(
+            "OMASKPASS_SECRET_TOOL",
+            keyring.dir.path().join("secret-tool"),
+        )
+        .env("SSH_ASKPASS", BIN)
+        .env("SSH_ASKPASS_REQUIRE", "force")
+        .env_remove("SSH_ASKPASS_PROMPT")
+        .stdin(Stdio::null())
+        .args(["-y", "-f", &keyring.key()])
+        .output()
+        .unwrap();
+    assert!(out.status.success());
+    assert!(out.stdout.starts_with(b"ssh-ed25519 "));
+    assert_eq!(keyring.calls(), [keyring.lookup()]);
 }

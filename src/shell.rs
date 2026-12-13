@@ -74,13 +74,19 @@ struct RawResponse<'a> {
     #[serde(borrow)]
     password: Option<&'a str>,
     message: Option<String>,
+    #[serde(default)]
+    save: bool,
 }
 
 #[derive(Debug, PartialEq, Eq)]
 pub enum Outcome {
     /// Print these bytes (the passphrase, or the answer to a question) and
     /// exit 0.
-    Passphrase(Zeroizing<Vec<u8>>),
+    Passphrase {
+        secret: Zeroizing<Vec<u8>>,
+        /// The user asked to save it in the keyring.
+        save: bool,
+    },
     /// Exit 0 without printing anything.
     Accepted,
     /// Exit 1. The reason, if there is one, is picked from a fixed set:
@@ -158,7 +164,10 @@ pub fn parse_response(mode: Mode, line: &[u8]) -> Result<Outcome, ResponseError>
             };
             let mut pw = Zeroizing::new(Vec::with_capacity(encoded.len()));
             percent_decode_into(encoded.as_bytes(), &mut pw);
-            Ok(Outcome::Passphrase(pw))
+            Ok(Outcome::Passphrase {
+                secret: pw,
+                save: raw.save && mode == Mode::Passphrase,
+            })
         }
         Mode::Confirm | Mode::Notify => Ok(Outcome::Accepted),
     }
@@ -172,13 +181,30 @@ mod tests {
         parse_response(Mode::Passphrase, line.as_bytes())
     }
 
+    fn typed(secret: Zeroizing<Vec<u8>>) -> Outcome {
+        Outcome::Passphrase {
+            secret,
+            save: false,
+        }
+    }
+
+    #[test]
+    fn only_a_passphrase_can_be_saved() {
+        let line = br#"{"result":"ok","password":"x","save":true}"#;
+        for (mode, want) in [(Mode::Passphrase, true), (Mode::Text, false)] {
+            let Outcome::Passphrase { save, .. } = parse_response(mode, line).unwrap() else {
+                panic!("{mode:?}: not a passphrase");
+            };
+            assert_eq!(save, want, "{mode:?}");
+        }
+        let odd = br#"{"result":"ok","password":"x","save":"yes"}"#;
+        assert!(parse_response(Mode::Passphrase, odd).is_err());
+    }
+
     #[test]
     fn passphrase_is_percent_decoded() {
         let out = pass(r#"{"result":"ok","password":"p%C3%A1ss%25"}"#).unwrap();
-        assert_eq!(
-            out,
-            Outcome::Passphrase(Zeroizing::new("páss%".as_bytes().to_vec()))
-        );
+        assert_eq!(out, typed(Zeroizing::new("páss%".as_bytes().to_vec())));
     }
 
     #[test]
@@ -204,7 +230,7 @@ mod tests {
             "",
         ] {
             let line = format!(r#"{{"result":"ok","password":"{}"}}"#, encode(pw));
-            let Outcome::Passphrase(got) = pass(&line).unwrap() else {
+            let Outcome::Passphrase { secret: got, .. } = pass(&line).unwrap() else {
                 panic!("{pw:?}: not a passphrase");
             };
             assert_eq!(got.as_slice(), pw.as_bytes(), "{pw:?}");
@@ -214,7 +240,7 @@ mod tests {
     #[test]
     fn an_empty_passphrase_is_still_a_passphrase() {
         let out = pass(r#"{"result":"ok","password":""}"#).unwrap();
-        assert_eq!(out, Outcome::Passphrase(Zeroizing::new(Vec::new())));
+        assert_eq!(out, typed(Zeroizing::new(Vec::new())));
     }
 
     #[test]
@@ -236,7 +262,7 @@ mod tests {
     #[test]
     fn a_question_prints_its_answer() {
         let out = parse_response(Mode::Text, br#"{"result":"ok","password":"yes"}"#).unwrap();
-        assert_eq!(out, Outcome::Passphrase(Zeroizing::new(b"yes".to_vec())));
+        assert_eq!(out, typed(Zeroizing::new(b"yes".to_vec())));
         assert_eq!(
             parse_response(Mode::Text, br#"{"result":"ok"}"#),
             Err(ResponseError::NothingToPrint)

@@ -4,5 +4,6 @@
   "askpass.allow": "Permitir",
   "askpass.dismiss": "Dispensar",
   "askpass.passphrase": "Frase-passe",
-  "askpass.pin": "PIN"
+  "askpass.pin": "PIN",
+  "askpass.save": "Guardar no gestor de palavras-passe"
 }

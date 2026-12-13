@@ -4,5 +4,6 @@
   "askpass.allow": "اجازه دادن",
   "askpass.dismiss": "بستن",
   "askpass.passphrase": "گذرعبور",
-  "askpass.pin": "PIN"
+  "askpass.pin": "PIN",
+  "askpass.save": "ذخیره در مدیر گذرواژه"
 }

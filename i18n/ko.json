@@ -4,5 +4,6 @@
   "askpass.allow": "허용",
   "askpass.dismiss": "닫기",
   "askpass.passphrase": "암호",
-  "askpass.pin": "PIN"
+  "askpass.pin": "PIN",
+  "askpass.save": "비밀번호 관리자에 저장"
 }

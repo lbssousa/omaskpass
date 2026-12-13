@@ -4,5 +4,6 @@
   "askpass.allow": "Leyfa",
   "askpass.dismiss": "Loka",
   "askpass.passphrase": "Aðgangssetning",
-  "askpass.pin": "PIN"
+  "askpass.pin": "PIN",
+  "askpass.save": "Vista í lykilorðastjóra"
 }

@@ -4,5 +4,6 @@
   "askpass.allow": "Izinkan",
   "askpass.dismiss": "Tutup",
   "askpass.passphrase": "Frasa Sandi",
-  "askpass.pin": "PIN"
+  "askpass.pin": "PIN",
+  "askpass.save": "Simpan di pengelola kata sandi"
 }

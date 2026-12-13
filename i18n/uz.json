@@ -4,5 +4,6 @@
   "askpass.allow": "Ruxsat berish",
   "askpass.dismiss": "Yopish",
   "askpass.passphrase": "Parol iborasi",
-  "askpass.pin": "PIN"
+  "askpass.pin": "PIN",
+  "askpass.save": "Parollar menejerida saqlash"
 }

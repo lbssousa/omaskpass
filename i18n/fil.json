@@ -4,5 +4,6 @@
   "askpass.allow": "Payagan",
   "askpass.dismiss": "Isara",
   "askpass.passphrase": "Passphrase",
-  "askpass.pin": "PIN"
+  "askpass.pin": "PIN",
+  "askpass.save": "I-save sa password manager"
 }

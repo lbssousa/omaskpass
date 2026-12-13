@@ -35,7 +35,8 @@ Item {
       return
     }
     if (!req || req.v !== protocolVersion || modes.indexOf(req.mode) === -1
-        || (req.prompt !== undefined && typeof req.prompt !== "string")) {
+        || (req.prompt !== undefined && typeof req.prompt !== "string")
+        || (req.save !== undefined && typeof req.save !== "boolean")) {
       reply(conn, { result: "error", message: "unsupported request" })
       return
     }
@@ -52,7 +53,7 @@ Item {
     dialog.open(req)
   }
 
-  function finish(result, password) {
+  function finish(result, password, save) {
     var conn = activeConn
     var mode = activeMode
     activeConn = null
@@ -62,6 +63,7 @@ Item {
     if (result === "ok" && (mode === "passphrase" || mode === "text")) {
       try {
         response.password = encodeURIComponent(password)
+        if (save) response.save = true
       } catch (e) {
         response = { result: "error", message: "Password is not valid Unicode" }
       }
@@ -73,7 +75,7 @@ Item {
 
   SshAskpassDialog {
     id: dialog
-    onFinished: function(result, password) { root.finish(result, password) }
+    onFinished: function(result, password, save) { root.finish(result, password, save) }
   }
 
   SocketServer {

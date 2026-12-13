@@ -133,6 +133,7 @@ fn plugin_protocol() {
         r#"{"v":3,"mode":["confirm"]}"#,
         r#"{"v":3,"mode":"confirm","prompt":5}"#,
         r#"{"v":3,"mode":"confirm","prompt":{"a":1}}"#,
+        r#"{"v":3,"mode":"passphrase","save":"yes"}"#,
         "null",
         "[]",
     ] {
@@ -179,6 +180,15 @@ fn plugin_protocol() {
     let mut bare = send(&socket, b"{\"v\":3,\"mode\":\"passphrase\"}\n");
     assert!(dialog_is_open(&mut bare));
     drop(bare);
+    thread::sleep(Duration::from_millis(500));
+
+    // So is an offer to save the passphrase.
+    let mut saving = send(
+        &socket,
+        b"{\"v\":3,\"mode\":\"passphrase\",\"prompt\":\"p\",\"save\":true}\n",
+    );
+    assert!(dialog_is_open(&mut saving));
+    drop(saving);
     thread::sleep(Duration::from_millis(500));
 
     // A yes/no question opens a dialog too.

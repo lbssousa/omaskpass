@@ -43,6 +43,13 @@ something: each wrong PIN uses up one of a limited number of tries.
   `TextInput` and the JavaScript heap, which can't be wiped. The fields are
   cleared right after answering. This is the same exposure as the shell's
   polkit dialog.
+- **Passphrases the user saves.** Saving is off until asked for. From then
+  on the keyring protects the passphrase: any process of the same user can
+  read it while the keyring is unlocked. `secret-tool`, `ssh-keygen` and the
+  keyring don't lock their memory like omaskpass does, so a saved passphrase
+  may reach swap.
+- **A hung keyring.** OpenSSH waits while the keyring looks up or saves a
+  passphrase, which may mean the user unlocking it.
 - **A hung shell.** OpenSSH doesn't time its askpass out, so a shell that
   accepts the connection but never answers keeps the askpass waiting. ssh
   (or the user, with Ctrl-C) can still cancel it.
@@ -60,6 +67,13 @@ something: each wrong PIN uses up one of a limited number of tries.
 - `mlockall`, non-dumpable process (no core dumps, no same-uid ptrace).
 - Zeroized buffers for every copy of the passphrase in the binary, and an
   unbuffered write to stdout, so no stdio buffer keeps it.
+- Only the passphrase of an existing key file is ever saved or looked up,
+  recognized by OpenSSH's exact prompts. PINs never are: a wrong saved one
+  would use up the key's tries. A server's prompts start with
+  `(user@host) `, so they can't ask for a saved passphrase.
+- A passphrase is saved, and a saved one used, only after `ssh-keygen`
+  unlocks the key with it. It reaches `secret-tool` and `ssh-keygen` over
+  pipes, never in arguments or logs, and they can't dump core.
 - The passphrase travels percent-encoded, so it's never JSON-unescaped into
   scratch memory; an escaped reply is refused. Protocol versioning makes
   mismatched halves fail closed.

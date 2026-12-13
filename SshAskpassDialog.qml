@@ -11,13 +11,17 @@ Item {
 
   Commons.Translations { id: strings; directory: Qt.resolvedUrl("i18n") }
 
-  signal finished(string result, string password)
+  signal finished(string result, string password, bool save)
 
   // "passphrase" (type and press Enter), "text" (the same, visibly, for
   // OpenSSH's yes/no questions), "confirm" (Allow/Deny, for ssh-add -c) or
   // "notify" (a message OpenSSH dismisses by killing us).
   property string mode: "passphrase"
   property string prompt: ""
+  // The option to save the passphrase in the keyring, shown when the binary
+  // can do it. Off for every prompt: saving is asked for.
+  property bool offerSave: false
+  property bool saveChecked: false
   property bool shown: false
   property bool closing: false
   property bool errorFlash: false
@@ -52,6 +56,7 @@ Item {
     closing = false
     mode = String(req.mode || "passphrase")
     prompt = String(req.prompt || "")
+    offerSave = mode === "passphrase" && req.save === true
     clearInputs()
     shown = true
     Qt.callLater(refocus)
@@ -67,6 +72,13 @@ Item {
 
   function clearInputs() {
     passwordField.input.text = ""
+    saveChecked = false
+  }
+
+  // Tab and Shift+Tab, between the field and the save option.
+  function moveFocus() {
+    if (saveRow.visible && passwordField.input.activeFocus) saveRow.forceActiveFocus()
+    else passwordField.input.forceActiveFocus()
   }
 
   function respond(result) {
@@ -74,8 +86,9 @@ Item {
     // Only an answered prompt hands the typed text over; a cancel or a
     // confirmation never touches it.
     var password = result === "ok" && typed ? passwordField.input.text : ""
+    var save = result === "ok" && offerSave && saveChecked
     close()
-    finished(result, password)
+    finished(result, password, save)
   }
 
   function refocus() {
@@ -173,6 +186,11 @@ Item {
           Keys.onPressed: function(event) {
             if (event.key === Qt.Key_Escape) {
               root.respond("cancel")
+              event.accepted = true
+              return
+            }
+            if (event.key === Qt.Key_Tab || event.key === Qt.Key_Backtab) {
+              root.moveFocus()
               event.accepted = true
               return
             }
@@ -356,6 +374,57 @@ Item {
                 ? strings.t("askpass.pin", "PIN")
                 : strings.t("askpass.passphrase", "Passphrase")
           onAccepted: root.respond("ok")
+        }
+
+        Item {
+          id: saveRow
+          visible: root.offerSave
+          width: parent.width
+          height: Math.max(saveSwitch.implicitHeight, saveText.implicitHeight)
+
+          Keys.onPressed: function(event) {
+            if (event.key === Qt.Key_Escape) root.respond("cancel")
+            else if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter) root.respond("ok")
+            else if (event.key === Qt.Key_Space) root.saveChecked = !root.saveChecked
+            else if (event.key === Qt.Key_Tab) root.moveFocus()
+            else if (event.key === Qt.Key_Backtab) root.moveFocus()
+            else return
+            event.accepted = true
+          }
+
+          Text {
+            id: saveText
+            anchors.left: parent.left
+            anchors.right: saveSwitch.left
+            anchors.rightMargin: Style.spacing.controlGap
+            anchors.verticalCenter: parent.verticalCenter
+            textFormat: Text.PlainText
+            text: strings.t("askpass.save", "Save in password manager")
+            wrapMode: Text.Wrap
+            color: root.foreground
+            font.family: root.fontFamily
+            font.pixelSize: Style.font.bodySmall
+          }
+
+          // The row owns the click and the keys; the ring shows its focus.
+          ToggleSwitch {
+            id: saveSwitch
+            anchors.right: parent.right
+            anchors.verticalCenter: parent.verticalCenter
+            interactive: false
+            cursorRing: true
+            hasCursor: saveRow.activeFocus
+            checked: root.saveChecked
+            foreground: root.foreground
+            accent: root.accent
+          }
+
+          // Leaves the focus where it is, so typing can go on.
+          MouseArea {
+            anchors.fill: parent
+            cursorShape: Qt.PointingHandCursor
+            onClicked: root.saveChecked = !root.saveChecked
+          }
         }
 
         Row {

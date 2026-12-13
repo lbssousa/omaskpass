@@ -13,10 +13,9 @@ pkgdesc='SSH askpass that asks through an Omarchy shell dialog styled like the p
 arch=(x86_64 aarch64)
 url='https://github.com/lbssousa/omaskpass'
 license=(MIT)
-depends=(gcc-libs glibc)
+depends=(gcc-libs glibc libsecret openssh)
 makedepends=(cargo)
-optdepends=('omarchy: the shell dialog'
-            'openssh: the askpass client')
+optdepends=('omarchy: the shell dialog')
 options=(!debug)
 install=omaskpass.install
 

@@ -4,6 +4,7 @@
 //! request for the shell plugin and turns the plugin's answer into what
 //! OpenSSH expects (stdout and exit status).
 
+pub mod keyring;
 pub mod request;
 pub mod secret;
 pub mod shell;
