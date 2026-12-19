@@ -9,6 +9,7 @@
   "askpass.enterPassphrase": "Sláðu inn aðgangssetningu",
   "askpass.enterPin": "Sláðu inn PIN-númer",
   "askpass.enterResponse": "Sláðu inn svar",
+  "askpass.username": "Notandanafn",
   "askpass.deny": "Hafna",
   "askpass.allow": "Leyfa",
   "askpass.dismiss": "Loka",

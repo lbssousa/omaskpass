@@ -7,6 +7,21 @@ tagged.
 
 ## [Unreleased]
 
+### Fixed
+- Git's username prompt over HTTPS (`Username for 'https://github.com':`)
+  gets a plain text field, with **Username** in your language as its
+  placeholder, instead of a password field. Git runs `SSH_ASKPASS` when no
+  other askpass is set, and asks for the username echoed, which never
+  reaches the askpass, so omaskpass knows it by its text, as OpenSSH's
+  yes/no questions. Git's password prompt stays secret.
+- Secret fields that said **Enter response** now say what they want:
+  **Enter password** when ssh asks to change the server password (`Enter
+  …'s old/new password`, `Retype …`), for ssh-add's lock password (`Enter
+  lock password`, `Again`), for Git's `Password for '<url>':` and for a
+  server's `(user@host) Password:`; **Enter passphrase** for ssh-keygen's
+  new passphrases (`… (empty for no passphrase)`, `Enter same passphrase
+  again`, `Enter old passphrase`). Their own words stay in the title pill.
+
 ## [0.6.0] - 2026-12-19
 
 ### Changed

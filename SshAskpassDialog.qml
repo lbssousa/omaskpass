@@ -21,7 +21,7 @@ Item {
   signal finished(string result, string password, bool save)
 
   // "passphrase" (type and press Enter), "text" (the same, visibly, for
-  // OpenSSH's yes/no questions), "confirm" (Allow/Deny, for ssh-add -c) or
+  // OpenSSH's yes/no questions and Git's username prompt), "confirm" (Allow/Deny, for ssh-add -c) or
   // "notify" (a message OpenSSH dismisses by killing us).
   property string mode: "passphrase"
   property string prompt: ""
@@ -443,8 +443,8 @@ Item {
           event.accepted = true
         }
 
-        // The field: a padlock (a fingerprint for host keys) and what's
-        // typed, with the option to save under it when it's offered.
+        // The field: a padlock (a fingerprint for host keys, a person for a
+        // username) and what's typed, with the option to save under it when it's offered.
         Column {
           visible: root.typed
           anchors.fill: parent
@@ -455,7 +455,11 @@ Item {
             height: root.fieldHeight
             spacing: Style.space(14)
 
-            CardIcon { text: root.mode === "text" ? "\udb80\ude37" : "\uf023" }
+            CardIcon {
+              text: root.info.kind === "question" ? "\udb80\ude37"
+                : root.info.kind === "username" ? "\uf007"
+                : "\uf023"
+            }
 
             PasswordField {
               id: passwordField
@@ -463,8 +467,9 @@ Item {
               secret: root.mode !== "text"
               // OpenSSH only takes the English words, so they're shown as its
               // own question writes them, never translated.
-              placeholder: root.mode === "text"
+              placeholder: root.info.kind === "question"
                 ? (root.info.fingerprint ? "yes/no/[fingerprint]" : "yes/no")
+                : root.info.kind === "username" ? strings.t("askpass.username", "Username")
                 : root.info.kind === "passphrase" ? strings.t("askpass.enterPassphrase", "Enter passphrase")
                 : root.info.kind === "pin" ? strings.t("askpass.enterPin", "Enter PIN")
                 : root.info.kind === "password" ? I18n.t("polkit.enterPassword", "Enter password")

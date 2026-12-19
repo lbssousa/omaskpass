@@ -9,6 +9,7 @@
   "askpass.enterPassphrase": "输入密码短语",
   "askpass.enterPin": "输入 PIN",
   "askpass.enterResponse": "输入回应",
+  "askpass.username": "用户名",
   "askpass.deny": "拒绝",
   "askpass.allow": "允许",
   "askpass.dismiss": "关闭",

@@ -9,6 +9,7 @@
   "askpass.enterPassphrase": "گذرعبارت را وارد کنید",
   "askpass.enterPin": "PIN را وارد کنید",
   "askpass.enterResponse": "پاسخ را وارد کنید",
+  "askpass.username": "نام کاربری",
   "askpass.deny": "رد کردن",
   "askpass.allow": "اجازه دادن",
   "askpass.dismiss": "بستن",

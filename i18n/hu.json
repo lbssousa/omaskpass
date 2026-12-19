@@ -9,6 +9,7 @@
   "askpass.enterPassphrase": "Add meg a jelmondatot",
   "askpass.enterPin": "Add meg a PIN-kódot",
   "askpass.enterResponse": "Add meg a választ",
+  "askpass.username": "Felhasználónév",
   "askpass.deny": "Megtagadás",
   "askpass.allow": "Engedélyezés",
   "askpass.dismiss": "Bezárás",

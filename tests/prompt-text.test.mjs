@@ -54,13 +54,55 @@ test("other prompts keep their own words", () => {
   for (const [prompt, heading, details] of [
     ["(me@host) Verification code: ", "(me@host) Verification code", []],
     ["(me@host) Enter passphrase for key '/k/id': ", "(me@host) Enter passphrase for key '/k/id'", []],
-    ["Enter passphrase (empty for no passphrase): ", "Enter passphrase (empty for no passphrase)", []],
-    ["Enter passphrase for \"/k/id\" (empty for no passphrase): ", "Enter passphrase for \"/k/id\" (empty for no passphrase)", []],
-    ["Enter same passphrase again: ", "Enter same passphrase again", []],
     ["Line one\nPassword: ", "Line one", ["Password:"]],
+    ["(me@host) Verification code: ", "(me@host) Verification code", []],
+    ["Again and again: ", "Again and again", []],
+    ["Password for '': ", "Password for ''", []],
     ["", "", []],
   ]) {
     assert.deepEqual(pill("passphrase", prompt), { kind: "unknown", key: "", heading, details, retry: false }, prompt)
+  }
+})
+
+test("ssh-keygen's new passphrases are passphrases, in their own words", () => {
+  for (const prompt of [
+    "Enter passphrase (empty for no passphrase): ",
+    "Enter new passphrase (empty for no passphrase): ",
+    "Enter passphrase for \"/k/id\" (empty for no passphrase): ",
+    "Enter same passphrase again: ",
+    "Enter old passphrase: ",
+  ]) {
+    assert.deepEqual(pill("passphrase", prompt),
+      { kind: "passphrase", key: "", heading: prompt.trim().replace(/:$/, ""), details: [], retry: false }, prompt)
+  }
+})
+
+test("other passwords are passwords, in their own words", () => {
+  for (const prompt of [
+    "Enter me@example.com's old password: ",
+    "Enter me@example.com's new password: ",
+    "Retype me@example.com's new password: ",
+    "Enter lock password: ",
+    "Again: ",
+    "Enter password:",
+    "Password for 'https://me@github.com': ",
+    "Password: ",
+    "(me@host) Password: ",
+    "(me@host) password: ",
+  ]) {
+    assert.deepEqual(pill("passphrase", prompt),
+      { kind: "password", key: "", heading: prompt.trim().replace(/:$/, ""), details: [], retry: false }, prompt)
+  }
+})
+
+test("PINs for an authenticator or a CA key are PINs", () => {
+  for (const [prompt, subject] of [
+    ["Enter PIN for authenticator: ", "authenticator"],
+    ["Enter PIN for CA key: ", "CA key"],
+    ["Enter PIN for ED25519-SK key: ", "ED25519-SK key"],
+  ]) {
+    assert.deepEqual(pill("passphrase", prompt),
+      { kind: "pin", key: "askpass.unlockSecurityKey", heading: "Unlock security key", details: [subject], retry: false }, prompt)
   }
 })
 
@@ -93,6 +135,17 @@ test("updated host keys get their own heading", () => {
 test("a server's question keeps its own words", () => {
   const r = pill("text", "(me@host) Trust me\nAre you sure you want to continue connecting (yes/no)? ")
   assert.deepEqual(r, { kind: "question", key: "", heading: "(me@host) Trust me", details: ["Are you sure you want to continue connecting (yes/no)?"], retry: false })
+})
+
+test("Git's username prompt is a username, in its own words", () => {
+  assert.deepEqual(pill("text", "Username for 'https://github.com': "),
+    { kind: "username", key: "", heading: "Username for 'https://github.com'", details: [], retry: false })
+  assert.deepEqual(pill("text", "Username: "),
+    { kind: "username", key: "", heading: "Username", details: [], retry: false })
+  // Only the binary turns it visible: in passphrase mode it stays secret.
+  assert.equal(pill("passphrase", "Username for 'https://github.com': ").kind, "unknown")
+  for (const prompt of ["Username for '': ", "x\nUsername for 'https://github.com': ", "Password for 'https://me@github.com': "])
+    assert.notEqual(pill("text", prompt).kind, "username", prompt)
 })
 
 test("ssh-add -c confirmations name the key", () => {

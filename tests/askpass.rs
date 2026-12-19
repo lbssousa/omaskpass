@@ -204,6 +204,27 @@ fn a_host_key_question_survives_a_long_list_of_other_names() {
 }
 
 #[test]
+fn gits_username_prompt_is_asked_as_text_and_answered_on_stdout() {
+    let dialog = fake_dialog(Answer::Line(format!(
+        r#"{{"result":"ok","password":"{}"}}"#,
+        encode("me")
+    )));
+    let out = run(&dialog, None, "Username for 'https://github.com': ");
+    assert!(out.status.success());
+    assert_eq!(out.stdout, b"me");
+    let r = request(&dialog);
+    assert_eq!(r["mode"], "text");
+    assert_eq!(r["prompt"], "Username for 'https://github.com':");
+}
+
+#[test]
+fn gits_password_prompt_stays_secret() {
+    let dialog = fake_dialog(Answer::Line(r#"{"result":"cancel"}"#.into()));
+    run(&dialog, None, "Password for 'https://me@github.com': ");
+    assert_eq!(request(&dialog)["mode"], "passphrase");
+}
+
+#[test]
 fn a_question_in_a_key_path_does_not_reveal_the_passphrase() {
     let dialog = fake_dialog(Answer::Line(r#"{"result":"cancel"}"#.into()));
     run(

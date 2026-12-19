@@ -9,6 +9,7 @@
   "askpass.enterPassphrase": "Sisesta paroolifraas",
   "askpass.enterPin": "Sisesta PIN-kood",
   "askpass.enterResponse": "Sisesta vastus",
+  "askpass.username": "Kasutajanimi",
   "askpass.deny": "Keeldu",
   "askpass.allow": "Luba",
   "askpass.dismiss": "Sulge",

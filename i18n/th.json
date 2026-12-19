@@ -9,6 +9,7 @@
   "askpass.enterPassphrase": "ป้อนวลีรหัสผ่าน",
   "askpass.enterPin": "ป้อน PIN",
   "askpass.enterResponse": "ป้อนคำตอบ",
+  "askpass.username": "ชื่อผู้ใช้",
   "askpass.deny": "ปฏิเสธ",
   "askpass.allow": "อนุญาต",
   "askpass.dismiss": "ปิด",

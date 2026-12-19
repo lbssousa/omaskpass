@@ -9,6 +9,7 @@
   "askpass.enterPassphrase": "Enter passphrase",
   "askpass.enterPin": "Enter PIN",
   "askpass.enterResponse": "Enter response",
+  "askpass.username": "Username",
   "askpass.deny": "Deny",
   "askpass.allow": "Allow",
   "askpass.dismiss": "Dismiss",

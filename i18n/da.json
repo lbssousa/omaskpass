@@ -9,6 +9,7 @@
   "askpass.enterPassphrase": "Indtast adgangssætning",
   "askpass.enterPin": "Indtast PIN-kode",
   "askpass.enterResponse": "Indtast svar",
+  "askpass.username": "Brugernavn",
   "askpass.deny": "Afvis",
   "askpass.allow": "Tillad",
   "askpass.dismiss": "Afvis",

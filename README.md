@@ -37,6 +37,7 @@ OpenSSH tells the askpass what it wants through `SSH_ASKPASS_PROMPT`:
 |---|---|---|---|
 | unset | passphrases, FIDO PINs (`Enter PIN for … key …`), server passwords | password field; a passphrase asked again (`Bad passphrase, try again…`) opens marked wrong, as polkit's | passphrase on stdout |
 | unset, prompt is a yes/no question | unknown host keys (`Are you sure you want to continue connecting (yes/no/[fingerprint])?`), `UpdateHostKeys=ask` | plain text field | answer on stdout |
+| unset, prompt is Git's username prompt | Git over HTTPS with this as its askpass (`GIT_ASKPASS`, `core.askPass` or `SSH_ASKPASS`): `Username for 'https://github.com':` | plain text field, **Username** in your language as its placeholder | username on stdout |
 | `confirm` | ssh-agent using a key added with `ssh-add -c` | **Deny** / **Allow** (Enter does not allow) | exit 0 allows, exit 1 denies |
 | `none` | notifications, e.g. `Confirm user presence for key …` | polkit's security key icon for user-presence prompts; otherwise an ordinary shell notification (`notify-send`), which leaves the dialog free | OpenSSH kills the askpass (SIGTERM) when it's done, which closes the dialog (a notification already on screen stays until it expires); dismissing a notification exits 1. Without `notify-send`, the message shows in the dialog with **Dismiss** |
 
@@ -50,6 +51,18 @@ binary recognizes them by their text: a prompt whose last line is
 `:` right after a key path, which may hold a newline, so `:` questions
 only count as the whole prompt. The question always stays on the
 prompt's last line, however many other names for the key OpenSSH lists above it.
+
+Git asks for an HTTPS username the same way. A prompt that is exactly
+`Username for '<url>':` or `Username:`, on one line, gets the text field;
+anything else, Git's `Password for '<url>':` included, stays secret.
+A server's keyboard-interactive prompt (`(user@host) …`) stays secret even
+when the server wants the answer shown: OpenSSH never tells the askpass.
+
+Secret fields say what they want in their placeholder: **Enter passphrase**
+for a key's passphrase, ssh-keygen's new one included; **Enter PIN**; and
+**Enter password** for a login, a password change, ssh-add's lock password,
+Git's password and a server's `Password:`. Anything else says **Enter
+response**.
 
 The touch dialog shows up only when OpenSSH runs the askpass, never for other
 FIDO uses such as WebAuthn in a browser. If ssh-agent does the signing, it
