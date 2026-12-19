@@ -33,6 +33,7 @@ fn instance_dir() -> tempfile::TempDir {
         "SshAskpassService.qml",
         "SshAskpassDialog.qml",
         "FieldEditor.js",
+        "PromptText.js",
     ] {
         symlink(root.join(name), dir.path().join(name)).unwrap();
     }

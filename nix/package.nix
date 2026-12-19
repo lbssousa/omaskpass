@@ -25,6 +25,7 @@ rustPlatform.buildRustPackage {
       ../SshAskpassDialog.qml
       ../SshAskpassService.qml
       ../FieldEditor.js
+      ../PromptText.js
       ../i18n
     ];
   };
@@ -45,7 +46,7 @@ rustPlatform.buildRustPackage {
   ];
 
   postInstall = ''
-    install -Dm644 -t $out/share/omaskpass/plugin manifest.json SshAskpassDialog.qml SshAskpassService.qml FieldEditor.js
+    install -Dm644 -t $out/share/omaskpass/plugin manifest.json SshAskpassDialog.qml SshAskpassService.qml FieldEditor.js PromptText.js
     cp -r i18n $out/share/omaskpass/plugin/
   '';
 

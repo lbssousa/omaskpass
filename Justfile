@@ -13,7 +13,7 @@ build:
 # Unit + integration tests, formatting and clippy.
 test:
     cargo test --locked
-    node --test tests/field-editor.test.mjs
+    node --test tests/field-editor.test.mjs tests/prompt-text.test.mjs
     cargo fmt --check
     cargo clippy --all-targets --locked -- -D warnings
 
