@@ -1,9 +1,16 @@
 {
-  "askpass.touchSecurityKey": "Palieskite saugos raktą",
+  "askpass.unlockKey": "Atrakinti SSH raktą",
+  "askpass.unlockSecurityKey": "Atrakinti saugos raktą",
+  "askpass.sshLogin": "Prisijungti per SSH",
+  "askpass.verifyHostKey": "Patikrinti pagrindinio kompiuterio raktą",
+  "askpass.acceptHostKeys": "Priimti atnaujintus pagrindinio kompiuterio raktus",
+  "askpass.allowKey": "Leisti naudoti SSH raktą?",
+  "askpass.useSecurityKey": "Naudoti saugos raktą",
+  "askpass.enterPassphrase": "Įveskite slaptafrazę",
+  "askpass.enterPin": "Įveskite PIN kodą",
+  "askpass.enterResponse": "Įveskite atsakymą",
   "askpass.deny": "Atmesti",
   "askpass.allow": "Leisti",
   "askpass.dismiss": "Uždaryti",
-  "askpass.passphrase": "Slaptafrazė",
-  "askpass.pin": "PIN",
-  "askpass.save": "Įrašyti slaptažodžių tvarkytuvėje"
+  "askpass.save": "Įrašyti į raktinę"
 }

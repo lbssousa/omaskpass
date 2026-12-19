@@ -1,9 +1,16 @@
 {
-  "askpass.touchSecurityKey": "יש לגעת במפתח האבטחה",
+  "askpass.unlockKey": "ביטול נעילת מפתח SSH",
+  "askpass.unlockSecurityKey": "ביטול נעילת מפתח אבטחה",
+  "askpass.sshLogin": "כניסה דרך SSH",
+  "askpass.verifyHostKey": "אימות מפתח המארח",
+  "askpass.acceptHostKeys": "קבלת מפתחות מארח מעודכנים",
+  "askpass.allowKey": "לאפשר שימוש במפתח SSH?",
+  "askpass.useSecurityKey": "שימוש במפתח אבטחה",
+  "askpass.enterPassphrase": "הזנת ביטוי סיסמה",
+  "askpass.enterPin": "הזנת PIN",
+  "askpass.enterResponse": "הזנת תשובה",
   "askpass.deny": "דחייה",
   "askpass.allow": "אישור",
   "askpass.dismiss": "סגירה",
-  "askpass.passphrase": "ביטוי סיסמה",
-  "askpass.pin": "PIN",
-  "askpass.save": "שמירה במנהל הסיסמאות"
+  "askpass.save": "שמירה במחזיק המפתחות"
 }

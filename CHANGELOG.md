@@ -7,6 +7,39 @@ tagged.
 
 ## [Unreleased]
 
+### Changed
+- Every dialog now has the polkit agent's anatomy. A title pill says what
+  is asked for, in your language (Unlock SSH key, Unlock security key, Log
+  in over SSH, Verify host key, Accept updated host keys, Allow use of SSH
+  key?, Use security key), with the key's path, the account, or the host
+  and its fingerprint dimmer under it, in OpenSSH's words. The card under
+  it is one row: a field with polkit-like placeholders (Enter passphrase,
+  Enter PIN, Enter password), Deny/Allow next to a key icon, or a lone
+  icon. A Cancel pill shows under it once the pointer moves. Prompts that
+  OpenSSH doesn't write from its own fixed text, a server's among them,
+  keep their own words in the pill.
+- A security key's touch shows the polkit agent's own security key icon
+  in a small square. It no longer pulses, and the "Touch your security
+  key" title is gone.
+- A FIDO key that needs its PIN (verify-required) gets the PIN card, and
+  then the security key square while it waits for the touch: ssh-agent
+  asks for both at once ("Enter PIN and confirm user presence") and
+  nothing more for the touch. The square goes when OpenSSH's
+  `ssh-sk-helper` is done with the key, on Escape or a click, or after
+  30 seconds.
+- The option to save a passphrase now reads "Save in keyring".
+- OpenSSH's other notifications are ordinary shell notifications
+  (`notify-send`) and no longer take the dialog, so a passphrase asked
+  meanwhile isn't refused. Without `notify-send` they show in the dialog
+  with Dismiss, as before.
+- The dialog is mirrored in right-to-left languages, and its animations
+  follow the shell's animation speed.
+
+### Added
+- A passphrase or yes/no answer that OpenSSH asks for again, after a wrong
+  one, opens with polkit's failure feedback: a red border, a shake and
+  "Wrong".
+
 ## [0.5.0] - 2026-12-13
 
 ### Added

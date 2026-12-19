@@ -33,6 +33,7 @@ fn instance_dir() -> tempfile::TempDir {
         "SshAskpassService.qml",
         "SshAskpassDialog.qml",
         "FieldEditor.js",
+        "PromptText.js",
     ] {
         symlink(root.join(name), dir.path().join(name)).unwrap();
     }
@@ -197,4 +198,20 @@ fn plugin_protocol() {
         b"{\"v\":3,\"mode\":\"text\",\"prompt\":\"Please type 'yes' or 'no':\"}\n",
     );
     assert!(dialog_is_open(&mut question));
+    drop(question);
+    thread::sleep(Duration::from_millis(500));
+
+    // A notification other than a key's touch goes to the shell's
+    // notifications (notify-send) and leaves the dialog free.
+    let mut notice = send(
+        &socket,
+        b"{\"v\":3,\"mode\":\"notify\",\"prompt\":\"omaskpass plugin test\"}\n",
+    );
+    thread::sleep(Duration::from_millis(500));
+    let mut asked = send(&socket, b"{\"v\":3,\"mode\":\"passphrase\"}\n");
+    assert!(
+        dialog_is_open(&mut asked),
+        "a notification doesn't take the dialog"
+    );
+    assert!(dialog_is_open(&mut notice), "the notification waits too");
 }

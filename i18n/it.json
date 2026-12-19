@@ -1,9 +1,16 @@
 {
-  "askpass.touchSecurityKey": "Tocca la chiave di sicurezza",
+  "askpass.unlockKey": "Sblocca chiave SSH",
+  "askpass.unlockSecurityKey": "Sblocca chiave di sicurezza",
+  "askpass.sshLogin": "Accedi tramite SSH",
+  "askpass.verifyHostKey": "Verifica chiave dell'host",
+  "askpass.acceptHostKeys": "Accetta chiavi dell'host aggiornate",
+  "askpass.allowKey": "Consentire l'uso della chiave SSH?",
+  "askpass.useSecurityKey": "Usa chiave di sicurezza",
+  "askpass.enterPassphrase": "Inserisci passphrase",
+  "askpass.enterPin": "Inserisci PIN",
+  "askpass.enterResponse": "Inserisci risposta",
   "askpass.deny": "Nega",
   "askpass.allow": "Consenti",
   "askpass.dismiss": "Ignora",
-  "askpass.passphrase": "Passphrase",
-  "askpass.pin": "PIN",
-  "askpass.save": "Salva nel gestore delle password"
+  "askpass.save": "Salva nel portachiavi"
 }

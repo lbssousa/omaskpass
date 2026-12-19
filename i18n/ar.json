@@ -1,9 +1,16 @@
 {
-  "askpass.touchSecurityKey": "المس مفتاح الأمان",
+  "askpass.unlockKey": "فتح قفل مفتاح SSH",
+  "askpass.unlockSecurityKey": "فتح قفل مفتاح الأمان",
+  "askpass.sshLogin": "تسجيل الدخول عبر SSH",
+  "askpass.verifyHostKey": "التحقق من مفتاح المضيف",
+  "askpass.acceptHostKeys": "قبول مفاتيح المضيف المحدّثة",
+  "askpass.allowKey": "السماح باستخدام مفتاح SSH؟",
+  "askpass.useSecurityKey": "استخدام مفتاح الأمان",
+  "askpass.enterPassphrase": "أدخل عبارة المرور",
+  "askpass.enterPin": "أدخل رمز PIN",
+  "askpass.enterResponse": "أدخل الرد",
   "askpass.deny": "رفض",
   "askpass.allow": "سماح",
   "askpass.dismiss": "تجاهل",
-  "askpass.passphrase": "عبارة المرور",
-  "askpass.pin": "PIN",
-  "askpass.save": "الحفظ في مدير كلمات المرور"
+  "askpass.save": "الحفظ في سلسلة المفاتيح"
 }

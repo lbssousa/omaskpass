@@ -1,9 +1,16 @@
 {
-  "askpass.touchSecurityKey": "Chạm vào khóa bảo mật",
+  "askpass.unlockKey": "Mở khóa khóa SSH",
+  "askpass.unlockSecurityKey": "Mở khóa khóa bảo mật",
+  "askpass.sshLogin": "Đăng nhập qua SSH",
+  "askpass.verifyHostKey": "Xác minh khóa máy chủ",
+  "askpass.acceptHostKeys": "Chấp nhận khóa máy chủ đã cập nhật",
+  "askpass.allowKey": "Cho phép dùng khóa SSH?",
+  "askpass.useSecurityKey": "Dùng khóa bảo mật",
+  "askpass.enterPassphrase": "Nhập cụm mật khẩu",
+  "askpass.enterPin": "Nhập mã PIN",
+  "askpass.enterResponse": "Nhập câu trả lời",
   "askpass.deny": "Từ chối",
   "askpass.allow": "Cho phép",
   "askpass.dismiss": "Đóng",
-  "askpass.passphrase": "Cụm mật khẩu",
-  "askpass.pin": "PIN",
-  "askpass.save": "Lưu vào trình quản lý mật khẩu"
+  "askpass.save": "Lưu vào chùm khóa"
 }

@@ -1,9 +1,16 @@
 {
-  "askpass.touchSecurityKey": "触摸你的安全密钥",
+  "askpass.unlockKey": "解锁 SSH 密钥",
+  "askpass.unlockSecurityKey": "解锁安全密钥",
+  "askpass.sshLogin": "通过 SSH 登录",
+  "askpass.verifyHostKey": "验证主机密钥",
+  "askpass.acceptHostKeys": "接受更新的主机密钥",
+  "askpass.allowKey": "允许使用 SSH 密钥？",
+  "askpass.useSecurityKey": "使用安全密钥",
+  "askpass.enterPassphrase": "输入密码短语",
+  "askpass.enterPin": "输入 PIN",
+  "askpass.enterResponse": "输入回应",
   "askpass.deny": "拒绝",
   "askpass.allow": "允许",
   "askpass.dismiss": "关闭",
-  "askpass.passphrase": "密码短语",
-  "askpass.pin": "PIN",
-  "askpass.save": "保存到密码管理器"
+  "askpass.save": "保存到密钥环"
 }

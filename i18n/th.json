@@ -1,9 +1,16 @@
 {
-  "askpass.touchSecurityKey": "แตะคีย์ความปลอดภัยของคุณ",
+  "askpass.unlockKey": "ปลดล็อกคีย์ SSH",
+  "askpass.unlockSecurityKey": "ปลดล็อกคีย์ความปลอดภัย",
+  "askpass.sshLogin": "เข้าสู่ระบบผ่าน SSH",
+  "askpass.verifyHostKey": "ตรวจสอบคีย์ของโฮสต์",
+  "askpass.acceptHostKeys": "ยอมรับคีย์โฮสต์ที่อัปเดต",
+  "askpass.allowKey": "อนุญาตให้ใช้คีย์ SSH หรือไม่",
+  "askpass.useSecurityKey": "ใช้คีย์ความปลอดภัย",
+  "askpass.enterPassphrase": "ป้อนวลีรหัสผ่าน",
+  "askpass.enterPin": "ป้อน PIN",
+  "askpass.enterResponse": "ป้อนคำตอบ",
   "askpass.deny": "ปฏิเสธ",
   "askpass.allow": "อนุญาต",
   "askpass.dismiss": "ปิด",
-  "askpass.passphrase": "รหัสผ่าน",
-  "askpass.pin": "PIN",
-  "askpass.save": "บันทึกในตัวจัดการรหัสผ่าน"
+  "askpass.save": "บันทึกในพวงกุญแจ"
 }

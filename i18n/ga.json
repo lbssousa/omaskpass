@@ -1,9 +1,16 @@
 {
-  "askpass.touchSecurityKey": "Teagmhaigh le d'eochair shlándála",
+  "askpass.unlockKey": "Díghlasáil eochair SSH",
+  "askpass.unlockSecurityKey": "Díghlasáil eochair shlándála",
+  "askpass.sshLogin": "Logáil isteach thar SSH",
+  "askpass.verifyHostKey": "Fíoraigh eochair an óstríomhaire",
+  "askpass.acceptHostKeys": "Glac le heochracha óstríomhaire nuashonraithe",
+  "askpass.allowKey": "Ceadaigh úsáid na heochrach SSH?",
+  "askpass.useSecurityKey": "Úsáid eochair shlándála",
+  "askpass.enterPassphrase": "Iontráil frása faire",
+  "askpass.enterPin": "Iontráil UAP",
+  "askpass.enterResponse": "Iontráil freagra",
   "askpass.deny": "Diúltaigh",
   "askpass.allow": "Ceadaigh",
   "askpass.dismiss": "Díbh",
-  "askpass.passphrase": "Frása faire",
-  "askpass.pin": "PIN",
-  "askpass.save": "Sábháil sa bhainisteoir pasfhocal"
+  "askpass.save": "Sábháil san fháinne eochracha"
 }

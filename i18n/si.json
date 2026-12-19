@@ -1,9 +1,16 @@
 {
-  "askpass.touchSecurityKey": "ඔබේ ආරක්ෂක යතුර ස්පර්ශ කරන්න",
+  "askpass.unlockKey": "SSH යතුර අගුළු හරින්න",
+  "askpass.unlockSecurityKey": "ආරක්ෂක යතුර අගුළු හරින්න",
+  "askpass.sshLogin": "SSH හරහා පිවිසෙන්න",
+  "askpass.verifyHostKey": "සත්කාරක යතුර තහවුරු කරන්න",
+  "askpass.acceptHostKeys": "යාවත්කාලීන සත්කාරක යතුරු පිළිගන්න",
+  "askpass.allowKey": "SSH යතුර භාවිතයට ඉඩ දෙන්නද?",
+  "askpass.useSecurityKey": "ආරක්ෂක යතුර භාවිත කරන්න",
+  "askpass.enterPassphrase": "මුරවැකිය ඇතුළත් කරන්න",
+  "askpass.enterPin": "PIN අංකය ඇතුළත් කරන්න",
+  "askpass.enterResponse": "පිළිතුර ඇතුළත් කරන්න",
   "askpass.deny": "ප්‍රතික්ෂේප කරන්න",
   "askpass.allow": "ඉඩ දෙන්න",
   "askpass.dismiss": "ඉවතලන්න",
-  "askpass.passphrase": "මුරවැකිය",
-  "askpass.pin": "PIN",
-  "askpass.save": "මුරපද කළමනාකරුවෙහි සුරකින්න"
+  "askpass.save": "යතුරු මුද්දෙහි සුරකින්න"
 }

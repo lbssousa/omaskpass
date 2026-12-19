@@ -1,9 +1,16 @@
 {
-  "askpass.touchSecurityKey": "Xavfsizlik kalitiga teging",
+  "askpass.unlockKey": "SSH kalitini ochish",
+  "askpass.unlockSecurityKey": "Xavfsizlik kalitini ochish",
+  "askpass.sshLogin": "SSH orqali kirish",
+  "askpass.verifyHostKey": "Xost kalitini tekshirish",
+  "askpass.acceptHostKeys": "Yangilangan xost kalitlarini qabul qilish",
+  "askpass.allowKey": "SSH kalitidan foydalanishga ruxsat berilsinmi?",
+  "askpass.useSecurityKey": "Xavfsizlik kalitidan foydalanish",
+  "askpass.enterPassphrase": "Parol iborasini kiriting",
+  "askpass.enterPin": "PIN kodni kiriting",
+  "askpass.enterResponse": "Javobni kiriting",
   "askpass.deny": "Rad etish",
   "askpass.allow": "Ruxsat berish",
   "askpass.dismiss": "Yopish",
-  "askpass.passphrase": "Parol iborasi",
-  "askpass.pin": "PIN",
-  "askpass.save": "Parollar menejerida saqlash"
+  "askpass.save": "Kalitlar to'plamiga saqlash"
 }

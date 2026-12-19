@@ -1,9 +1,16 @@
 {
-  "askpass.touchSecurityKey": "Atinge cheia de securitate",
+  "askpass.unlockKey": "Deblochează cheia SSH",
+  "askpass.unlockSecurityKey": "Deblochează cheia de securitate",
+  "askpass.sshLogin": "Autentificare prin SSH",
+  "askpass.verifyHostKey": "Verifică cheia gazdei",
+  "askpass.acceptHostKeys": "Acceptă cheile actualizate ale gazdei",
+  "askpass.allowKey": "Permiți folosirea cheii SSH?",
+  "askpass.useSecurityKey": "Folosește cheia de securitate",
+  "askpass.enterPassphrase": "Introdu fraza de acces",
+  "askpass.enterPin": "Introdu PIN-ul",
+  "askpass.enterResponse": "Introdu răspunsul",
   "askpass.deny": "Refuză",
   "askpass.allow": "Permite",
   "askpass.dismiss": "Închide",
-  "askpass.passphrase": "Frază de acces",
-  "askpass.pin": "PIN",
-  "askpass.save": "Salvează în managerul de parole"
+  "askpass.save": "Salvează în inelul de chei"
 }

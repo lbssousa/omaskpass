@@ -1,9 +1,16 @@
 {
-  "askpass.touchSecurityKey": "Érintsd meg a biztonsági kulcsot",
+  "askpass.unlockKey": "SSH-kulcs feloldása",
+  "askpass.unlockSecurityKey": "Biztonsági kulcs feloldása",
+  "askpass.sshLogin": "Bejelentkezés SSH-n",
+  "askpass.verifyHostKey": "Gazdagépkulcs ellenőrzése",
+  "askpass.acceptHostKeys": "Frissített gazdagépkulcsok elfogadása",
+  "askpass.allowKey": "Engedélyezed az SSH-kulcs használatát?",
+  "askpass.useSecurityKey": "Biztonsági kulcs használata",
+  "askpass.enterPassphrase": "Add meg a jelmondatot",
+  "askpass.enterPin": "Add meg a PIN-kódot",
+  "askpass.enterResponse": "Add meg a választ",
   "askpass.deny": "Megtagadás",
   "askpass.allow": "Engedélyezés",
   "askpass.dismiss": "Bezárás",
-  "askpass.passphrase": "Jelmondat",
-  "askpass.pin": "PIN",
-  "askpass.save": "Mentés a jelszókezelőbe"
+  "askpass.save": "Mentés a kulcstartóba"
 }

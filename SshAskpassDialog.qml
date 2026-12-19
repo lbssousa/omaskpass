@@ -1,11 +1,18 @@
 import QtQuick
 import Quickshell
+import Quickshell.Io
 import Quickshell.Wayland
 import qs.Commons
 import qs.Commons as Commons
 import qs.Ui
 import "FieldEditor.js" as FieldEditor
+import "PromptText.js" as PromptText
 
+// Every request has the polkit agent's anatomy: a title pill saying what is
+// asked for (translated) over the key, account or host it's about (in
+// OpenSSH's words, dimmer); a one-row card, which is a field, a lone glyph
+// in a square or Deny/Allow; and a Cancel pill under it once the pointer
+// moves. PromptText.js reads the prompt into the pill's lines.
 Item {
   id: root
 
@@ -26,6 +33,12 @@ Item {
   property bool closing: false
   property bool errorFlash: false
   property int shakeOffset: 0
+  // The Cancel pill under the card, shown once the pointer moves.
+  property bool cancelRevealed: false
+  // The PIN is in and the key waits for its touch, which OpenSSH asks
+  // nothing for (ssh-agent's "Enter PIN and confirm user presence"): the
+  // card shows polkit's security key square until the touch is over.
+  property bool awaitingTouch: false
 
   property string fontFamily: Style.font.menuFamily
   property color accent: Commons.Color.polkit.accent
@@ -36,33 +49,70 @@ Item {
   property color scrim: Commons.Color.polkit.scrim
   readonly property int contentMargin: Style.spacing.panelPadding
   readonly property int fieldHeight: Math.max(Style.space(42), Style.spacing.controlHeight)
-  // OpenSSH's notifier for FIDO keys: "Confirm user presence for key …".
-  readonly property bool touchMode: mode === "notify" && /user presence/i.test(prompt)
-  readonly property bool typed: mode === "passphrase" || mode === "text"
-  readonly property int touchCardWidth: Math.ceil(touchMeasure.implicitWidth + Style.space(40) + card.contentLeftInset + card.contentRightInset)
-  readonly property int cardWidth: Math.min(root.touchMode ? Math.max(Style.space(420), touchCardWidth) : Style.space(420), Math.max(Style.space(260), panel.width - Style.gapsOut * 2))
 
-  Text {
-    id: touchMeasure
-    visible: false
-    textFormat: Text.PlainText
+  // { kind, headingKey, heading, details, retry, fingerprint }
+  readonly property var info: PromptText.classify(mode, prompt)
+  readonly property bool typed: mode === "passphrase" || mode === "text"
+  // A lone glyph in a square: a security key's touch, or a notification the
+  // shell's notifications couldn't show.
+  readonly property bool glyphCard: info.kind === "touch" || info.kind === "notify" || awaitingTouch
+  readonly property bool choiceCard: mode === "confirm"
+  readonly property string heading: awaitingTouch ? strings.t("askpass.useSecurityKey", "Use security key")
+    : info.headingKey !== ""
+    ? strings.t(info.headingKey, info.heading)
+    : (info.heading !== "" ? info.heading : "OpenSSH")
+  readonly property var details: info.details
+  // Deny already cancels a confirmation. A notification has nothing else to
+  // answer with, so its pill (Dismiss) is always there.
+  readonly property bool offersCancelPill: !choiceCard
+  readonly property bool cancelPillShown: offersCancelPill && (cancelRevealed || info.kind === "notify")
+  // Nothing is left to cancel once the PIN is sent: the pill only dismisses.
+  readonly property bool dismissOnly: info.kind === "notify" || awaitingTouch
+
+  // One row, and the option to save a passphrase under the field when
+  // it's offered: the only thing a card ever adds to polkit's.
+  readonly property int saveGap: Style.space(10)
+  readonly property int rowsHeight: fieldHeight + (offerSave ? saveGap + saveRow.height : 0)
+  readonly property int cardHeight: panel.height > 0 ? Math.min(rowsHeight + contentMargin * 2, panel.height - Style.gapsOut * 2) : rowsHeight + contentMargin * 2
+  readonly property int maxCardWidth: Math.max(Style.space(260), panel.width - Style.gapsOut * 2)
+  // A field or a choice is polkit's width, widened (up to 420) when a
+  // translation's placeholder or buttons need it; a glyph, a square.
+  readonly property int fieldWidth: Math.min(Style.space(420), Style.space(48) + Math.ceil(placeholderMetrics.advanceWidth) + card.contentLeftInset + card.contentRightInset)
+  readonly property int choiceWidth: Style.space(40) + Math.ceil(choiceButtons.implicitWidth) + card.contentLeftInset + card.contentRightInset
+  readonly property int cardWidth: glyphCard ? cardHeight
+    : Math.min(Math.max(Style.space(312), choiceCard ? choiceWidth : fieldWidth), maxCardWidth)
+
+  TextMetrics {
+    id: placeholderMetrics
     font.family: root.fontFamily
     font.pixelSize: Style.font.iconLarge
-    text: strings.t("askpass.touchSecurityKey", "Touch your security key")
+    text: passwordField.placeholder
+  }
+
+  PointerMoveGate {
+    id: pointerGate
+    threshold: 8
   }
 
   function open(req) {
+    stopAwaitingTouch()
     closeTimer.stop()
     closing = false
     mode = String(req.mode || "passphrase")
     prompt = String(req.prompt || "")
     offerSave = mode === "passphrase" && req.save === true
     clearInputs()
+    hideCancel()
+    errorTimer.stop()
+    errorFlash = false
     shown = true
+    // OpenSSH asks again after a wrong answer: say so, as polkit does.
+    if (info.retry) Qt.callLater(triggerFailureFeedback)
     Qt.callLater(refocus)
   }
 
   function close() {
+    stopAwaitingTouch()
     clearInputs()
     if (!shown) return
     closing = true
@@ -75,6 +125,11 @@ Item {
     saveChecked = false
   }
 
+  function hideCancel() {
+    cancelRevealed = false
+    pointerGate.reset()
+  }
+
   // Tab and Shift+Tab, between the field and the save option.
   function moveFocus() {
     if (saveRow.visible && passwordField.input.activeFocus) saveRow.forceActiveFocus()
@@ -83,27 +138,83 @@ Item {
 
   function respond(result) {
     if (!shown) return
+    // Escape, Enter, a click or the pill only take the touch square away.
+    if (awaitingTouch) {
+      close()
+      return
+    }
     // Only an answered prompt hands the typed text over; a cancel or a
     // confirmation never touches it.
     var password = result === "ok" && typed ? passwordField.input.text : ""
     var save = result === "ok" && offerSave && saveChecked
-    close()
+    if (result === "ok" && info.touchAfter) {
+      clearInputs()
+      startAwaitingTouch()
+    } else close()
     finished(result, password, save)
+  }
+
+  // OpenSSH runs ssh-sk-helper to talk to the key, the touch included: the
+  // square stays while one runs, and goes when it's over, or if none came up
+  // within a few seconds. Never for longer than a key waits for its touch.
+  function startAwaitingTouch() {
+    awaitingTouch = true
+    hideCancel()
+    touchWatch.seen = false
+    touchWatch.since = Date.now()
+    touchPoll.start()
+    touchLimit.restart()
+    keyCatcher.forceActiveFocus()
+  }
+
+  function stopAwaitingTouch() {
+    awaitingTouch = false
+    touchPoll.stop()
+    touchLimit.stop()
   }
 
   function refocus() {
     if (!shown) return
-    if (typed) passwordField.input.forceActiveFocus()
-    else if (mode === "confirm") {
+    if (awaitingTouch) keyCatcher.forceActiveFocus()
+    else if (typed) {
+      if (!saveRow.activeFocus) passwordField.input.forceActiveFocus()
+    } else if (choiceCard) {
       if (!allowButton.activeFocus) denyButton.forceActiveFocus()
     } else keyCatcher.forceActiveFocus()
   }
 
   function triggerFailureFeedback() {
+    if (!shown) return
     errorFlash = true
     errorTimer.restart()
     shakeAnimation.restart()
     Qt.callLater(refocus)
+  }
+
+  Timer {
+    id: touchPoll
+    interval: 300
+    repeat: true
+    onTriggered: if (!touchWatch.running) touchWatch.running = true
+  }
+
+  Timer {
+    id: touchLimit
+    interval: 30000
+    repeat: false
+    onTriggered: if (root.awaitingTouch) root.close()
+  }
+
+  Process {
+    id: touchWatch
+    property bool seen: false
+    property double since: 0
+    command: ["pgrep", "-x", "ssh-sk-helper"]
+    onExited: function(exitCode) {
+      if (!root.awaitingTouch) return
+      if (exitCode === 0) seen = true
+      else if (seen || Date.now() - since > 3000) root.close()
+    }
   }
 
   Timer {
@@ -122,9 +233,20 @@ Item {
 
   SequentialAnimation {
     id: shakeAnimation
-    NumberAnimation { target: root; property: "shakeOffset"; to: -8; duration: 35; easing.type: Easing.OutQuad }
-    NumberAnimation { target: root; property: "shakeOffset"; to: 8; duration: 50; easing.type: Easing.InOutQuad }
-    NumberAnimation { target: root; property: "shakeOffset"; to: 0; duration: 55; easing.type: Easing.OutQuad }
+    NumberAnimation { target: root; property: "shakeOffset"; to: -8; duration: Style.duration(35); easing.type: Easing.OutQuad }
+    NumberAnimation { target: root; property: "shakeOffset"; to: 8; duration: Style.duration(50); easing.type: Easing.InOutQuad }
+    NumberAnimation { target: root; property: "shakeOffset"; to: 0; duration: Style.duration(55); easing.type: Easing.OutQuad }
+  }
+
+  // The card's leading icon, as polkit's padlock.
+  component CardIcon: Text {
+    width: Style.space(26)
+    height: root.fieldHeight
+    color: root.errorFlash ? root.textError : root.accent
+    font.family: root.fontFamily
+    font.pixelSize: Style.font.iconLarge
+    horizontalAlignment: Text.AlignHCenter
+    verticalAlignment: Text.AlignVCenter
   }
 
   component PasswordField: Item {
@@ -133,120 +255,104 @@ Item {
     property string placeholder: ""
     // false shows what's typed, for answers that aren't secrets.
     property bool secret: true
-    // A lock for secrets, a fingerprint for host key questions.
-    property string icon: secret ? "" : "\udb80\ude37"
     signal accepted()
 
-    width: parent.width
     height: root.fieldHeight
 
-    Row {
+    TextInput {
+      id: textInput
       anchors.fill: parent
-      spacing: Style.space(14)
-
-      Text {
-        text: field.icon
-        color: root.errorFlash ? root.textError : root.accent
-        font.family: root.fontFamily
-        font.pixelSize: Style.font.iconLarge
-        width: Style.space(26)
-        height: parent.height
-        horizontalAlignment: Text.AlignHCenter
-        verticalAlignment: Text.AlignVCenter
-      }
-
-      Item {
-        width: parent.width - Style.space(40)
-        height: parent.height
-
-        TextInput {
-          id: textInput
-          anchors.fill: parent
-          verticalAlignment: TextInput.AlignVCenter
-          activeFocusOnPress: true
-          clip: true
-          selectionColor: Util.alpha(root.accent, 0.45)
-          selectedTextColor: root.foreground
-          font.family: root.fontFamily
-          font.pixelSize: Style.font.iconLarge
-          echoMode: field.secret ? TextInput.Password : TextInput.Normal
-          passwordCharacter: "•"
-          inputMethodHints: (field.secret ? Qt.ImhSensitiveData : 0) | Qt.ImhNoPredictiveText | Qt.ImhNoAutoUppercase
-          color: root.errorFlash ? root.textError : root.foreground
-          cursorVisible: activeFocus
-          enabled: root.shown
-          // Read-only so Qt never reads the clipboard for this field, not
-          // even on its own when another client offers text; FieldEditor.js
-          // does the typing (and says why).
-          readOnly: true
-          property int deadKey: 0
-          onActiveFocusChanged: deadKey = 0
-          onTextChanged: if (text.length === 0) deadKey = 0
-          onAccepted: field.accepted()
-          Keys.onPressed: function(event) {
-            if (event.key === Qt.Key_Escape) {
-              root.respond("cancel")
-              event.accepted = true
-              return
-            }
-            if (event.key === Qt.Key_Tab || event.key === Qt.Key_Backtab) {
-              root.moveFocus()
-              event.accepted = true
-              return
-            }
-            // Paste and cut do nothing in a read-only field; consumed here
-            // as well so no paste route is ever left to Qt.
-            if (event.matches(StandardKey.Paste) || event.matches(StandardKey.Cut)) {
-              event.accepted = true
-              return
-            }
-            var r = FieldEditor.key({
-              text: text, cursor: cursorPosition,
-              selectionStart: selectionStart, selectionEnd: selectionEnd,
-              dead: deadKey, secret: field.secret
-            }, event, Qt.locale().name)
-            deadKey = r.dead
-            if (r.handled) {
-              if (r.text !== text) text = r.text
-              cursorPosition = r.cursor
-              event.accepted = true
-            }
+      verticalAlignment: TextInput.AlignVCenter
+      activeFocusOnPress: true
+      clip: true
+      selectionColor: Util.alpha(root.accent, 0.45)
+      selectedTextColor: root.foreground
+      font.family: root.fontFamily
+      font.pixelSize: Style.font.iconLarge
+      echoMode: field.secret ? TextInput.Password : TextInput.Normal
+      passwordCharacter: "•"
+      inputMethodHints: (field.secret ? Qt.ImhSensitiveData : 0) | Qt.ImhNoPredictiveText | Qt.ImhNoAutoUppercase
+      color: root.errorFlash ? root.textError : root.foreground
+      cursorVisible: activeFocus
+      enabled: root.shown
+      // Read-only so Qt never reads the clipboard for this field, not
+      // even on its own when another client offers text; FieldEditor.js
+      // does the typing (and says why).
+      readOnly: true
+      property int deadKey: 0
+      onActiveFocusChanged: deadKey = 0
+      onTextChanged: if (text.length === 0) deadKey = 0
+      onAccepted: field.accepted()
+      Keys.onPressed: function(event) {
+        if (event.key === Qt.Key_Escape) {
+          root.respond("cancel")
+          event.accepted = true
+          return
+        }
+        if (event.key === Qt.Key_Tab || event.key === Qt.Key_Backtab) {
+          root.moveFocus()
+          event.accepted = true
+          return
+        }
+        // Paste and cut do nothing in a read-only field; consumed here
+        // as well so no paste route is ever left to Qt.
+        if (event.matches(StandardKey.Paste) || event.matches(StandardKey.Cut)) {
+          event.accepted = true
+          return
+        }
+        var r = FieldEditor.key({
+          text: text, cursor: cursorPosition,
+          selectionStart: selectionStart, selectionEnd: selectionEnd,
+          dead: deadKey, secret: field.secret
+        }, event, Qt.locale().name)
+        deadKey = r.dead
+        if (r.handled) {
+          if (r.text !== text) {
+            text = r.text
+            root.hideCancel()
           }
-        }
-
-        Text {
-          textFormat: Text.PlainText
-          anchors.left: parent.left
-          anchors.right: parent.right
-          anchors.verticalCenter: parent.verticalCenter
-          text: field.placeholder
-          color: root.foreground
-          opacity: 0.36
-          font.family: root.fontFamily
-          font.pixelSize: Style.font.iconLarge
-          elide: Text.ElideRight
-          visible: textInput.text.length === 0
-        }
-
-        Rectangle {
-          width: Math.max(1, Style.space(2))
-          height: Style.space(24)
-          anchors.left: parent.left
-          anchors.verticalCenter: parent.verticalCenter
-          color: root.foreground
-          visible: textInput.activeFocus && textInput.text.length === 0
-        }
-
-        MouseArea {
-          anchors.fill: parent
-          onClicked: textInput.forceActiveFocus()
+          cursorPosition = r.cursor
+          event.accepted = true
         }
       }
+    }
+
+    Text {
+      textFormat: Text.PlainText
+      anchors.left: parent.left
+      anchors.right: parent.right
+      anchors.verticalCenter: parent.verticalCenter
+      text: root.errorFlash ? I18n.t("polkit.wrong") : field.placeholder
+      color: root.errorFlash ? root.textError : root.foreground
+      opacity: root.errorFlash ? 1 : 0.36
+      font.family: root.fontFamily
+      font.pixelSize: Style.font.iconLarge
+      elide: Text.ElideRight
+      visible: textInput.text.length === 0
+    }
+
+    Rectangle {
+      width: Math.max(1, Style.space(2))
+      height: Style.space(24)
+      anchors.left: parent.left
+      anchors.verticalCenter: parent.verticalCenter
+      color: root.foreground
+      visible: textInput.activeFocus && textInput.text.length === 0 && !root.errorFlash
+    }
+
+    MouseArea {
+      anchors.fill: parent
+      cursorShape: Qt.IBeamCursor
+      onClicked: textInput.forceActiveFocus()
     }
   }
 
   PanelWindow {
     id: panel
+    // Right-to-left languages read this window mirrored.
+    Binding { target: panel.contentItem; property: "LayoutMirroring.enabled"; value: Commons.I18n.rightToLeft }
+    Binding { target: panel.contentItem; property: "LayoutMirroring.childrenInherit"; value: true }
+
     visible: root.shown || root.closing
     anchors { top: true; bottom: true; left: true; right: true }
     color: "transparent"
@@ -255,6 +361,14 @@ Item {
     WlrLayershell.keyboardFocus: root.shown ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
     exclusionMode: ExclusionMode.Ignore
 
+    HoverHandler {
+      onPointChanged: {
+        if (hovered && root.shown && !root.cancelRevealed && pointerGate.moved(panel.contentItem, point.position)) {
+          root.cancelRevealed = true
+        }
+      }
+    }
+
     Rectangle {
       anchors.fill: parent
       color: root.scrim
@@ -262,13 +376,16 @@ Item {
 
     MouseArea {
       anchors.fill: parent
-      onClicked: root.refocus()
+      onClicked: {
+        root.cancelRevealed = true
+        root.refocus()
+      }
     }
 
     BorderSurface {
       id: card
       width: root.cardWidth
-      height: content.implicitHeight + card.contentTopInset + card.contentBottomInset
+      height: root.cardHeight
       radius: Style.cornerRadius
       anchors.centerIn: parent
       anchors.horizontalCenterOffset: root.shakeOffset
@@ -297,14 +414,27 @@ Item {
         }
       }
 
-      Column {
+      // A security key's touch (polkit's own icon for it) or a
+      // notification: the glyph alone, centered.
+      OpticalGlyph {
+        anchors.centerIn: parent
+        width: Math.round(root.fieldHeight * 0.7)
+        height: width
+        visible: root.glyphCard
+        text: root.info.kind === "notify" && !root.awaitingTouch ? "\uf05a" : "\ueb11"
+        fontFamily: root.fontFamily
+        fontSize: Math.round(root.fieldHeight * 0.7)
+        color: root.accent
+      }
+
+      Item {
         id: content
+        visible: !root.glyphCard
         anchors.fill: parent
         anchors.topMargin: card.contentTopInset
         anchors.rightMargin: card.contentRightInset
         anchors.bottomMargin: card.contentBottomInset
         anchors.leftMargin: card.contentLeftInset
-        spacing: Style.space(10)
 
         // Escape from a focused button (the key catcher only sees keys
         // while it has focus itself).
@@ -313,176 +443,234 @@ Item {
           event.accepted = true
         }
 
-        Row {
-          visible: root.touchMode
-          width: parent.width
-          height: root.fieldHeight
-          spacing: Style.space(14)
+        // The field: a padlock (a fingerprint for host keys) and what's
+        // typed, with the option to save under it when it's offered.
+        Column {
+          visible: root.typed
+          anchors.fill: parent
+          spacing: root.saveGap
 
-          OpticalGlyph {
-            id: touchGlyph
-            width: Style.space(26)
-            height: parent.height
-            text: "\udb80\udf06"
-            fontFamily: root.fontFamily
-            fontSize: Style.font.iconLarge
-            color: root.accent
+          Row {
+            width: parent.width
+            height: root.fieldHeight
+            spacing: Style.space(14)
 
-            SequentialAnimation on opacity {
-              running: root.touchMode && root.shown
-              loops: Animation.Infinite
-              onStopped: touchGlyph.opacity = 1
-              NumberAnimation { to: 0.35; duration: 700; easing.type: Easing.InOutSine }
-              NumberAnimation { to: 1; duration: 700; easing.type: Easing.InOutSine }
+            CardIcon { text: root.mode === "text" ? "\udb80\ude37" : "\uf023" }
+
+            PasswordField {
+              id: passwordField
+              width: parent.width - Style.space(40)
+              secret: root.mode !== "text"
+              // OpenSSH only takes the English words, so they're shown as its
+              // own question writes them, never translated.
+              placeholder: root.mode === "text"
+                ? (root.info.fingerprint ? "yes/no/[fingerprint]" : "yes/no")
+                : root.info.kind === "passphrase" ? strings.t("askpass.enterPassphrase", "Enter passphrase")
+                : root.info.kind === "pin" ? strings.t("askpass.enterPin", "Enter PIN")
+                : root.info.kind === "password" ? I18n.t("polkit.enterPassword", "Enter password")
+                : strings.t("askpass.enterResponse", "Enter response")
+              onAccepted: root.respond("ok")
             }
           }
 
-          Text {
-            width: parent.width - Style.space(40)
-            height: parent.height
-            textFormat: Text.PlainText
-            text: strings.t("askpass.touchSecurityKey", "Touch your security key")
-            color: root.foreground
-            font.family: root.fontFamily
-            font.pixelSize: Style.font.iconLarge
-            verticalAlignment: Text.AlignVCenter
-            elide: Text.ElideRight
+          Item {
+            id: saveRow
+            visible: root.offerSave
+            width: parent.width
+            height: Math.max(saveSwitch.implicitHeight, saveText.implicitHeight)
+
+            Keys.onPressed: function(event) {
+              if (event.key === Qt.Key_Escape) root.respond("cancel")
+              else if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter) root.respond("ok")
+              else if (event.key === Qt.Key_Space) root.saveChecked = !root.saveChecked
+              else if (event.key === Qt.Key_Tab || event.key === Qt.Key_Backtab) root.moveFocus()
+              else return
+              event.accepted = true
+            }
+
+            Text {
+              id: saveText
+              anchors.left: parent.left
+              anchors.right: saveSwitch.left
+              anchors.rightMargin: Style.spacing.controlGap
+              anchors.verticalCenter: parent.verticalCenter
+              textFormat: Text.PlainText
+              text: strings.t("askpass.save", "Save in keyring")
+              wrapMode: Text.Wrap
+              color: root.foreground
+              font.family: root.fontFamily
+              font.pixelSize: Style.font.bodySmall
+            }
+
+            // The row owns the click and the keys; the ring shows its focus.
+            ToggleSwitch {
+              id: saveSwitch
+              anchors.right: parent.right
+              anchors.verticalCenter: parent.verticalCenter
+              interactive: false
+              cursorRing: true
+              hasCursor: saveRow.activeFocus
+              checked: root.saveChecked
+              foreground: root.foreground
+              accent: root.accent
+            }
+
+            // Leaves the focus where it is, so typing can go on.
+            MouseArea {
+              anchors.fill: parent
+              cursorShape: Qt.PointingHandCursor
+              onClicked: root.saveChecked = !root.saveChecked
+            }
           }
         }
 
-        Text {
-          width: parent.width
-          visible: text.length > 0
-          textFormat: Text.PlainText
-          text: root.prompt
-          wrapMode: Text.Wrap
-          color: root.foreground
-          opacity: root.touchMode ? 0.7 : 1
-          font.family: root.fontFamily
-          font.pixelSize: Style.font.bodySmall
-        }
-
-        PasswordField {
-          id: passwordField
-          visible: root.typed
-          secret: root.mode !== "text"
-          // OpenSSH only takes the English words, so they're shown as its
-          // own question writes them, never translated.
-          placeholder: root.mode === "text"
-            ? (/fingerprint/.test(root.prompt.split("\n").pop()) ? "yes/no/[fingerprint]" : "yes/no")
-            : /\bPIN\b/.test(root.prompt)
-                ? strings.t("askpass.pin", "PIN")
-                : strings.t("askpass.passphrase", "Passphrase")
-          onAccepted: root.respond("ok")
-        }
-
+        // A confirmation: the key, then Deny and Allow. Deny takes the
+        // focus, and Enter never allows on its own.
         Item {
-          id: saveRow
-          visible: root.offerSave
-          width: parent.width
-          height: Math.max(saveSwitch.implicitHeight, saveText.implicitHeight)
+          visible: root.choiceCard
+          anchors.fill: parent
 
-          Keys.onPressed: function(event) {
-            if (event.key === Qt.Key_Escape) root.respond("cancel")
-            else if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter) root.respond("ok")
-            else if (event.key === Qt.Key_Space) root.saveChecked = !root.saveChecked
-            else if (event.key === Qt.Key_Tab) root.moveFocus()
-            else if (event.key === Qt.Key_Backtab) root.moveFocus()
-            else return
-            event.accepted = true
-          }
-
-          Text {
-            id: saveText
+          CardIcon {
             anchors.left: parent.left
-            anchors.right: saveSwitch.left
-            anchors.rightMargin: Style.spacing.controlGap
             anchors.verticalCenter: parent.verticalCenter
-            textFormat: Text.PlainText
-            text: strings.t("askpass.save", "Save in password manager")
-            wrapMode: Text.Wrap
-            color: root.foreground
-            font.family: root.fontFamily
-            font.pixelSize: Style.font.bodySmall
+            text: "\udb80\udf06"
           }
 
-          // The row owns the click and the keys; the ring shows its focus.
-          ToggleSwitch {
-            id: saveSwitch
+          Row {
+            id: choiceButtons
             anchors.right: parent.right
             anchors.verticalCenter: parent.verticalCenter
-            interactive: false
-            cursorRing: true
-            hasCursor: saveRow.activeFocus
-            checked: root.saveChecked
-            foreground: root.foreground
-            accent: root.accent
-          }
+            spacing: Style.spacing.controlGap
 
-          // Leaves the focus where it is, so typing can go on.
-          MouseArea {
-            anchors.fill: parent
-            cursorShape: Qt.PointingHandCursor
-            onClicked: root.saveChecked = !root.saveChecked
+            Button {
+              id: denyButton
+              text: strings.t("askpass.deny", "Deny")
+              bordered: true
+              focusable: true
+              onClicked: root.respond("cancel")
+            }
+            Button {
+              id: allowButton
+              text: strings.t("askpass.allow", "Allow")
+              bordered: true
+              focusable: true
+              selected: true
+              onClicked: root.respond("ok")
+            }
           }
         }
+      }
+    }
 
-        Row {
-          visible: !root.typed && !root.touchMode
-          anchors.right: parent.right
-          spacing: Style.spacing.controlGap
+    // What is asked for, and under it, dimmer, what it's about.
+    Rectangle {
+      id: titlePill
+      readonly property bool hasDetails: root.details.length > 0
+      width: Math.min(Math.ceil(titleMeasure.implicitWidth) + Style.space(24), Math.max(0, panel.width - Style.gapsOut * 2))
+      height: Math.max(Style.space(28), titleLines.implicitHeight + Style.space(hasDetails ? 16 : 10))
+      anchors.horizontalCenter: card.horizontalCenter
+      anchors.bottom: card.top
+      anchors.bottomMargin: Style.space(10)
+      radius: Style.cornerRadius
+      color: root.background
+      clip: true
 
-          Button {
-            id: denyButton
-            visible: root.mode === "confirm"
-            text: strings.t("askpass.deny", "Deny")
-            bordered: true
-            focusable: true
-            onClicked: root.respond("cancel")
-          }
-          Button {
-            id: allowButton
-            visible: root.mode === "confirm"
-            text: strings.t("askpass.allow", "Allow")
-            bordered: true
-            focusable: true
-            selected: true
-            onClicked: root.respond("ok")
-          }
-          Button {
-            visible: root.mode === "notify"
-            text: strings.t("askpass.dismiss", "Dismiss")
-            bordered: true
-            focusable: true
-            selected: true
-            onClicked: root.respond("cancel")
+      // The lines at their natural width, which the pill's follows.
+      Column {
+        id: titleMeasure
+        visible: false
+        Text { textFormat: Text.PlainText; text: headingText.text; font: headingText.font }
+        Repeater {
+          model: root.details
+          Text { required property string modelData; textFormat: Text.PlainText; text: modelData; font.family: root.fontFamily; font.pixelSize: Style.font.bodySmall }
+        }
+      }
+
+      Column {
+        id: titleLines
+        anchors.left: parent.left
+        anchors.right: parent.right
+        anchors.verticalCenter: parent.verticalCenter
+        anchors.leftMargin: Style.space(12)
+        anchors.rightMargin: Style.space(12)
+        spacing: Style.space(3)
+
+        Text {
+          id: headingText
+          textFormat: Text.PlainText
+          width: parent.width
+          maximumLineCount: 1
+          text: root.heading
+          color: root.foreground
+          font.family: root.fontFamily
+          font.pixelSize: titlePill.hasDetails ? Style.font.body : Style.font.bodySmall
+          horizontalAlignment: Text.AlignHCenter
+          elide: titlePill.hasDetails ? Text.ElideRight : Text.ElideMiddle
+        }
+
+        Repeater {
+          model: root.details
+          Text {
+            required property string modelData
+            textFormat: Text.PlainText
+            width: titleLines.width
+            maximumLineCount: 1
+            text: modelData
+            color: root.foreground
+            opacity: 0.6
+            font.family: root.fontFamily
+            font.pixelSize: Style.font.bodySmall
+            horizontalAlignment: Text.AlignHCenter
+            elide: Text.ElideMiddle
           }
         }
       }
     }
 
     Rectangle {
-      width: Math.min(titleText.implicitWidth + Style.space(24), panel.width - Style.gapsOut * 2)
-      height: Style.space(28)
+      id: cancelPill
+      property real reveal: root.cancelPillShown ? 1 : 0
+      Behavior on reveal {
+        id: cancelShowing
+        enabled: root.shown
+        NumberAnimation {
+          duration: Style.duration(cancelShowing.targetValue > 0 ? 180 : 120)
+          easing.type: Easing.Bezier
+          easing.bezierCurve: Style.easeOut
+        }
+      }
+      visible: reveal > 0
+      opacity: reveal
+      width: Math.ceil(cancelText.implicitWidth) + Style.space(24)
+      height: Math.max(Style.space(28), Math.ceil(cancelText.implicitHeight) + Style.space(10))
       anchors.horizontalCenter: card.horizontalCenter
-      anchors.bottom: card.top
-      anchors.bottomMargin: Style.space(10)
+      anchors.top: card.bottom
+      anchors.topMargin: Style.space(10)
       radius: Style.cornerRadius
-      color: root.background
+      color: cancelMouse.containsMouse ? Qt.tint(root.background, Style.hoverFillFor(root.foreground, root.accent)) : root.background
+      transform: Translate { y: -Style.space(4) * (1 - cancelPill.reveal) }
+
+      Behavior on color { ColorAnimation { duration: Style.duration(120); easing.type: Easing.InOutQuad } }
 
       Text {
-        id: titleText
+        id: cancelText
         textFormat: Text.PlainText
-        anchors.fill: parent
-        anchors.leftMargin: Style.space(12)
-        anchors.rightMargin: Style.space(12)
-        text: "OpenSSH"
+        anchors.centerIn: parent
+        text: root.dismissOnly ? strings.t("askpass.dismiss", "Dismiss") : I18n.t("common.cancel", "Cancel")
         color: root.foreground
+        opacity: cancelMouse.containsMouse ? 1.0 : 0.72
         font.family: root.fontFamily
         font.pixelSize: Style.font.bodySmall
-        horizontalAlignment: Text.AlignHCenter
-        verticalAlignment: Text.AlignVCenter
-        elide: Text.ElideMiddle
+        Behavior on opacity { NumberAnimation { duration: Style.duration(120); easing.type: Easing.InOutQuad } }
+      }
+
+      MouseArea {
+        id: cancelMouse
+        anchors.fill: parent
+        enabled: root.cancelPillShown
+        hoverEnabled: true
+        cursorShape: Qt.PointingHandCursor
+        onClicked: root.respond("cancel")
       }
     }
   }

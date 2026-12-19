@@ -1,9 +1,16 @@
 {
-  "askpass.touchSecurityKey": "Pieskaries drošības atslēgai",
+  "askpass.unlockKey": "Atbloķēt SSH atslēgu",
+  "askpass.unlockSecurityKey": "Atbloķēt drošības atslēgu",
+  "askpass.sshLogin": "Pieteikties caur SSH",
+  "askpass.verifyHostKey": "Pārbaudīt resursdatora atslēgu",
+  "askpass.acceptHostKeys": "Pieņemt atjauninātās resursdatora atslēgas",
+  "askpass.allowKey": "Atļaut izmantot SSH atslēgu?",
+  "askpass.useSecurityKey": "Izmantot drošības atslēgu",
+  "askpass.enterPassphrase": "Ievadi ieejas frāzi",
+  "askpass.enterPin": "Ievadi PIN",
+  "askpass.enterResponse": "Ievadi atbildi",
   "askpass.deny": "Noraidīt",
   "askpass.allow": "Atļaut",
   "askpass.dismiss": "Aizvērt",
-  "askpass.passphrase": "Ieejas frāze",
-  "askpass.pin": "PIN",
-  "askpass.save": "Saglabāt paroļu pārvaldniekā"
+  "askpass.save": "Saglabāt atslēgu saišķī"
 }

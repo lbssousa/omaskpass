@@ -1,9 +1,16 @@
 {
-  "askpass.touchSecurityKey": "Dotkněte se bezpečnostního klíče",
+  "askpass.unlockKey": "Odemknout klíč SSH",
+  "askpass.unlockSecurityKey": "Odemknout bezpečnostní klíč",
+  "askpass.sshLogin": "Přihlásit se přes SSH",
+  "askpass.verifyHostKey": "Ověřit klíč hostitele",
+  "askpass.acceptHostKeys": "Přijmout aktualizované klíče hostitele",
+  "askpass.allowKey": "Povolit použití klíče SSH?",
+  "askpass.useSecurityKey": "Použít bezpečnostní klíč",
+  "askpass.enterPassphrase": "Zadejte heslovou frázi",
+  "askpass.enterPin": "Zadejte PIN",
+  "askpass.enterResponse": "Zadejte odpověď",
   "askpass.deny": "Odmítnout",
   "askpass.allow": "Povolit",
   "askpass.dismiss": "Zavřít",
-  "askpass.passphrase": "Heslová fráze",
-  "askpass.pin": "PIN",
-  "askpass.save": "Uložit do správce hesel"
+  "askpass.save": "Uložit do klíčenky"
 }

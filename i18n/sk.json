@@ -1,9 +1,16 @@
 {
-  "askpass.touchSecurityKey": "Dotknite sa bezpečnostného kľúča",
+  "askpass.unlockKey": "Odomknúť kľúč SSH",
+  "askpass.unlockSecurityKey": "Odomknúť bezpečnostný kľúč",
+  "askpass.sshLogin": "Prihlásiť sa cez SSH",
+  "askpass.verifyHostKey": "Overiť kľúč hostiteľa",
+  "askpass.acceptHostKeys": "Prijať aktualizované kľúče hostiteľa",
+  "askpass.allowKey": "Povoliť použitie kľúča SSH?",
+  "askpass.useSecurityKey": "Použiť bezpečnostný kľúč",
+  "askpass.enterPassphrase": "Zadajte prístupovú frázu",
+  "askpass.enterPin": "Zadajte PIN",
+  "askpass.enterResponse": "Zadajte odpoveď",
   "askpass.deny": "Odmietnuť",
   "askpass.allow": "Povoliť",
   "askpass.dismiss": "Zavrieť",
-  "askpass.passphrase": "Prístupová fráza",
-  "askpass.pin": "PIN",
-  "askpass.save": "Uložiť do správcu hesiel"
+  "askpass.save": "Uložiť do zväzku kľúčov"
 }

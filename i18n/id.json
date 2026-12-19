@@ -1,9 +1,16 @@
 {
-  "askpass.touchSecurityKey": "Sentuh kunci keamanan Anda",
+  "askpass.unlockKey": "Buka kunci SSH",
+  "askpass.unlockSecurityKey": "Buka kunci keamanan",
+  "askpass.sshLogin": "Masuk melalui SSH",
+  "askpass.verifyHostKey": "Verifikasi kunci host",
+  "askpass.acceptHostKeys": "Terima kunci host yang diperbarui",
+  "askpass.allowKey": "Izinkan penggunaan kunci SSH?",
+  "askpass.useSecurityKey": "Gunakan kunci keamanan",
+  "askpass.enterPassphrase": "Masukkan frasa sandi",
+  "askpass.enterPin": "Masukkan PIN",
+  "askpass.enterResponse": "Masukkan jawaban",
   "askpass.deny": "Tolak",
   "askpass.allow": "Izinkan",
   "askpass.dismiss": "Tutup",
-  "askpass.passphrase": "Frasa Sandi",
-  "askpass.pin": "PIN",
-  "askpass.save": "Simpan di pengelola kata sandi"
+  "askpass.save": "Simpan di gantungan kunci"
 }

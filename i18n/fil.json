@@ -1,9 +1,16 @@
 {
-  "askpass.touchSecurityKey": "Pindutin ang iyong security key",
+  "askpass.unlockKey": "I-unlock ang SSH key",
+  "askpass.unlockSecurityKey": "I-unlock ang security key",
+  "askpass.sshLogin": "Mag-log in sa SSH",
+  "askpass.verifyHostKey": "I-verify ang host key",
+  "askpass.acceptHostKeys": "Tanggapin ang mga na-update na host key",
+  "askpass.allowKey": "Payagan ang paggamit ng SSH key?",
+  "askpass.useSecurityKey": "Gamitin ang security key",
+  "askpass.enterPassphrase": "Ilagay ang passphrase",
+  "askpass.enterPin": "Ilagay ang PIN",
+  "askpass.enterResponse": "Ilagay ang sagot",
   "askpass.deny": "Tanggihan",
   "askpass.allow": "Payagan",
   "askpass.dismiss": "Isara",
-  "askpass.passphrase": "Passphrase",
-  "askpass.pin": "PIN",
-  "askpass.save": "I-save sa password manager"
+  "askpass.save": "I-save sa keyring"
 }
