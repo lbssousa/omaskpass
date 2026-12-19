@@ -1,9 +1,16 @@
 {
-  "askpass.touchSecurityKey": "Άγγιξε το κλειδί ασφαλείας",
+  "askpass.unlockKey": "Ξεκλείδωμα κλειδιού SSH",
+  "askpass.unlockSecurityKey": "Ξεκλείδωμα κλειδιού ασφαλείας",
+  "askpass.sshLogin": "Σύνδεση μέσω SSH",
+  "askpass.verifyHostKey": "Επαλήθευση κλειδιού κεντρικού υπολογιστή",
+  "askpass.acceptHostKeys": "Αποδοχή ενημερωμένων κλειδιών κεντρικού υπολογιστή",
+  "askpass.allowKey": "Να επιτραπεί η χρήση του κλειδιού SSH;",
+  "askpass.useSecurityKey": "Χρήση κλειδιού ασφαλείας",
+  "askpass.enterPassphrase": "Εισήγαγε φράση πρόσβασης",
+  "askpass.enterPin": "Εισήγαγε PIN",
+  "askpass.enterResponse": "Εισήγαγε απάντηση",
   "askpass.deny": "Απόρριψη",
   "askpass.allow": "Να επιτρέπεται",
   "askpass.dismiss": "Απόρριψη",
-  "askpass.passphrase": "Φράση πρόσβασης",
-  "askpass.pin": "PIN",
-  "askpass.save": "Αποθήκευση στον διαχειριστή κωδικών"
+  "askpass.save": "Αποθήκευση στην κλειδοθήκη"
 }

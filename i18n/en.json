@@ -1,9 +1,16 @@
 {
-  "askpass.touchSecurityKey": "Touch your security key",
+  "askpass.unlockKey": "Unlock SSH key",
+  "askpass.unlockSecurityKey": "Unlock security key",
+  "askpass.sshLogin": "Log in over SSH",
+  "askpass.verifyHostKey": "Verify host key",
+  "askpass.acceptHostKeys": "Accept updated host keys",
+  "askpass.allowKey": "Allow use of SSH key?",
+  "askpass.useSecurityKey": "Use security key",
+  "askpass.enterPassphrase": "Enter passphrase",
+  "askpass.enterPin": "Enter PIN",
+  "askpass.enterResponse": "Enter response",
   "askpass.deny": "Deny",
   "askpass.allow": "Allow",
   "askpass.dismiss": "Dismiss",
-  "askpass.passphrase": "Passphrase",
-  "askpass.pin": "PIN",
-  "askpass.save": "Save in password manager"
+  "askpass.save": "Save in keyring"
 }

@@ -1,9 +1,16 @@
 {
-  "askpass.touchSecurityKey": "Dotaknite se varnostnega ključa",
+  "askpass.unlockKey": "Odkleni ključ SSH",
+  "askpass.unlockSecurityKey": "Odkleni varnostni ključ",
+  "askpass.sshLogin": "Prijava prek SSH",
+  "askpass.verifyHostKey": "Preveri ključ gostitelja",
+  "askpass.acceptHostKeys": "Sprejmi posodobljene ključe gostitelja",
+  "askpass.allowKey": "Dovolim uporabo ključa SSH?",
+  "askpass.useSecurityKey": "Uporabi varnostni ključ",
+  "askpass.enterPassphrase": "Vnesite geselno frazo",
+  "askpass.enterPin": "Vnesite PIN",
+  "askpass.enterResponse": "Vnesite odgovor",
   "askpass.deny": "Zavrni",
   "askpass.allow": "Dovoli",
   "askpass.dismiss": "Opusti",
-  "askpass.passphrase": "Geselna fraza",
-  "askpass.pin": "PIN",
-  "askpass.save": "Shrani v upravitelja gesel"
+  "askpass.save": "Shrani v obesek za ključe"
 }

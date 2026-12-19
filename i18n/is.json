@@ -1,9 +1,16 @@
 {
-  "askpass.touchSecurityKey": "Snertu öryggislykilinn",
+  "askpass.unlockKey": "Aflæsa SSH-lykli",
+  "askpass.unlockSecurityKey": "Aflæsa öryggislykli",
+  "askpass.sshLogin": "Skrá inn með SSH",
+  "askpass.verifyHostKey": "Staðfesta hýsillykil",
+  "askpass.acceptHostKeys": "Samþykkja uppfærða hýsillykla",
+  "askpass.allowKey": "Leyfa notkun SSH-lykils?",
+  "askpass.useSecurityKey": "Nota öryggislykil",
+  "askpass.enterPassphrase": "Sláðu inn aðgangssetningu",
+  "askpass.enterPin": "Sláðu inn PIN-númer",
+  "askpass.enterResponse": "Sláðu inn svar",
   "askpass.deny": "Hafna",
   "askpass.allow": "Leyfa",
   "askpass.dismiss": "Loka",
-  "askpass.passphrase": "Aðgangssetning",
-  "askpass.pin": "PIN",
-  "askpass.save": "Vista í lykilorðastjóra"
+  "askpass.save": "Vista í lyklakippu"
 }

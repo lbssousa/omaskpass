@@ -1,9 +1,16 @@
 {
-  "askpass.touchSecurityKey": "Sicherheitsschlüssel berühren",
+  "askpass.unlockKey": "SSH-Schlüssel entsperren",
+  "askpass.unlockSecurityKey": "Sicherheitsschlüssel entsperren",
+  "askpass.sshLogin": "Per SSH anmelden",
+  "askpass.verifyHostKey": "Host-Schlüssel prüfen",
+  "askpass.acceptHostKeys": "Aktualisierte Host-Schlüssel akzeptieren",
+  "askpass.allowKey": "Verwendung des SSH-Schlüssels erlauben?",
+  "askpass.useSecurityKey": "Sicherheitsschlüssel verwenden",
+  "askpass.enterPassphrase": "Passphrase eingeben",
+  "askpass.enterPin": "PIN eingeben",
+  "askpass.enterResponse": "Antwort eingeben",
   "askpass.deny": "Ablehnen",
   "askpass.allow": "Erlauben",
   "askpass.dismiss": "Verwerfen",
-  "askpass.passphrase": "Passphrase",
-  "askpass.pin": "PIN",
-  "askpass.save": "Im Passwort-Manager speichern"
+  "askpass.save": "Im Schlüsselbund speichern"
 }

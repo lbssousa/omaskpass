@@ -1,9 +1,16 @@
 {
-  "askpass.touchSecurityKey": "Berør sikkerhetsnøkkelen",
+  "askpass.unlockKey": "Lås opp SSH-nøkkel",
+  "askpass.unlockSecurityKey": "Lås opp sikkerhetsnøkkel",
+  "askpass.sshLogin": "Logg inn via SSH",
+  "askpass.verifyHostKey": "Bekreft vertsnøkkel",
+  "askpass.acceptHostKeys": "Godta oppdaterte vertsnøkler",
+  "askpass.allowKey": "Tillate bruk av SSH-nøkkel?",
+  "askpass.useSecurityKey": "Bruk sikkerhetsnøkkel",
+  "askpass.enterPassphrase": "Skriv inn passfrase",
+  "askpass.enterPin": "Skriv inn PIN-kode",
+  "askpass.enterResponse": "Skriv inn svar",
   "askpass.deny": "Avslå",
   "askpass.allow": "Tillat",
   "askpass.dismiss": "Avvis",
-  "askpass.passphrase": "Passfrase",
-  "askpass.pin": "PIN",
-  "askpass.save": "Lagre i passordbehandleren"
+  "askpass.save": "Lagre i nøkkelringen"
 }

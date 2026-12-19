@@ -1,9 +1,16 @@
 {
-  "askpass.touchSecurityKey": "セキュリティキーにタッチ",
+  "askpass.unlockKey": "SSH キーのロックを解除",
+  "askpass.unlockSecurityKey": "セキュリティキーのロックを解除",
+  "askpass.sshLogin": "SSH でログイン",
+  "askpass.verifyHostKey": "ホストキーを確認",
+  "askpass.acceptHostKeys": "更新されたホストキーを受け入れる",
+  "askpass.allowKey": "SSH キーの使用を許可しますか？",
+  "askpass.useSecurityKey": "セキュリティキーを使用",
+  "askpass.enterPassphrase": "パスフレーズを入力",
+  "askpass.enterPin": "PIN を入力",
+  "askpass.enterResponse": "応答を入力",
   "askpass.deny": "拒否",
   "askpass.allow": "許可",
   "askpass.dismiss": "閉じる",
-  "askpass.passphrase": "パスフレーズ",
-  "askpass.pin": "PIN",
-  "askpass.save": "パスワードマネージャーに保存"
+  "askpass.save": "キーリングに保存"
 }

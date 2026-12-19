@@ -1,9 +1,16 @@
 {
-  "askpass.touchSecurityKey": "보안 키를 터치하세요",
+  "askpass.unlockKey": "SSH 키 잠금 해제",
+  "askpass.unlockSecurityKey": "보안 키 잠금 해제",
+  "askpass.sshLogin": "SSH로 로그인",
+  "askpass.verifyHostKey": "호스트 키 확인",
+  "askpass.acceptHostKeys": "업데이트된 호스트 키 수락",
+  "askpass.allowKey": "SSH 키 사용을 허용할까요?",
+  "askpass.useSecurityKey": "보안 키 사용",
+  "askpass.enterPassphrase": "암호 문구 입력",
+  "askpass.enterPin": "PIN 입력",
+  "askpass.enterResponse": "응답 입력",
   "askpass.deny": "거부",
   "askpass.allow": "허용",
   "askpass.dismiss": "닫기",
-  "askpass.passphrase": "암호",
-  "askpass.pin": "PIN",
-  "askpass.save": "비밀번호 관리자에 저장"
+  "askpass.save": "키링에 저장"
 }

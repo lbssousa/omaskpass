@@ -1,9 +1,16 @@
 {
-  "askpass.touchSecurityKey": "کلید امنیتی خود را لمس کنید",
+  "askpass.unlockKey": "باز کردن قفل کلید SSH",
+  "askpass.unlockSecurityKey": "باز کردن قفل کلید امنیتی",
+  "askpass.sshLogin": "ورود از طریق SSH",
+  "askpass.verifyHostKey": "تأیید کلید میزبان",
+  "askpass.acceptHostKeys": "پذیرش کلیدهای به‌روزشدهٔ میزبان",
+  "askpass.allowKey": "اجازهٔ استفاده از کلید SSH داده شود؟",
+  "askpass.useSecurityKey": "استفاده از کلید امنیتی",
+  "askpass.enterPassphrase": "گذرعبارت را وارد کنید",
+  "askpass.enterPin": "PIN را وارد کنید",
+  "askpass.enterResponse": "پاسخ را وارد کنید",
   "askpass.deny": "رد کردن",
   "askpass.allow": "اجازه دادن",
   "askpass.dismiss": "بستن",
-  "askpass.passphrase": "گذرعبور",
-  "askpass.pin": "PIN",
-  "askpass.save": "ذخیره در مدیر گذرواژه"
+  "askpass.save": "ذخیره در جاکلیدی"
 }

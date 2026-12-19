@@ -1,9 +1,16 @@
 {
-  "askpass.touchSecurityKey": "Торкніться ключа безпеки",
+  "askpass.unlockKey": "Розблокувати SSH-ключ",
+  "askpass.unlockSecurityKey": "Розблокувати ключ безпеки",
+  "askpass.sshLogin": "Вхід через SSH",
+  "askpass.verifyHostKey": "Перевірити ключ хоста",
+  "askpass.acceptHostKeys": "Прийняти оновлені ключі хоста",
+  "askpass.allowKey": "Дозволити використання SSH-ключа?",
+  "askpass.useSecurityKey": "Використати ключ безпеки",
+  "askpass.enterPassphrase": "Введіть парольну фразу",
+  "askpass.enterPin": "Введіть PIN-код",
+  "askpass.enterResponse": "Введіть відповідь",
   "askpass.deny": "Відхилити",
   "askpass.allow": "Дозволити",
   "askpass.dismiss": "Закрити",
-  "askpass.passphrase": "Парольна фраза",
-  "askpass.pin": "PIN",
-  "askpass.save": "Зберегти в менеджері паролів"
+  "askpass.save": "Зберегти у в'язці ключів"
 }

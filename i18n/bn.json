@@ -1,9 +1,16 @@
 {
-  "askpass.touchSecurityKey": "আপনার সিকিউরিটি কি স্পর্শ করুন",
+  "askpass.unlockKey": "SSH কি আনলক করুন",
+  "askpass.unlockSecurityKey": "সিকিউরিটি কি আনলক করুন",
+  "askpass.sshLogin": "SSH দিয়ে লগ ইন করুন",
+  "askpass.verifyHostKey": "হোস্ট কি যাচাই করুন",
+  "askpass.acceptHostKeys": "হালনাগাদ হোস্ট কি গ্রহণ করুন",
+  "askpass.allowKey": "SSH কি ব্যবহারের অনুমতি দেবেন?",
+  "askpass.useSecurityKey": "সিকিউরিটি কি ব্যবহার করুন",
+  "askpass.enterPassphrase": "পাসফ্রেজ দিন",
+  "askpass.enterPin": "PIN দিন",
+  "askpass.enterResponse": "উত্তর দিন",
   "askpass.deny": "প্রত্যাখ্যান",
   "askpass.allow": "অনুমতি দিন",
   "askpass.dismiss": "বাতিল করুন",
-  "askpass.passphrase": "পাসফ্রেজ",
-  "askpass.pin": "PIN",
-  "askpass.save": "পাসওয়ার্ড ম্যানেজারে সংরক্ষণ করুন"
+  "askpass.save": "কীরিং-এ সংরক্ষণ করুন"
 }

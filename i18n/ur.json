@@ -1,9 +1,16 @@
 {
-  "askpass.touchSecurityKey": "اپنی سیکیورٹی کی کو چھوئیں",
+  "askpass.unlockKey": "SSH کلید کو غیر مقفل کریں",
+  "askpass.unlockSecurityKey": "سیکیورٹی کلید کو غیر مقفل کریں",
+  "askpass.sshLogin": "SSH کے ذریعے لاگ ان کریں",
+  "askpass.verifyHostKey": "ہوسٹ کلید کی تصدیق کریں",
+  "askpass.acceptHostKeys": "ہوسٹ کی تازہ کلیدیں قبول کریں",
+  "askpass.allowKey": "SSH کلید کے استعمال کی اجازت دیں؟",
+  "askpass.useSecurityKey": "سیکیورٹی کلید استعمال کریں",
+  "askpass.enterPassphrase": "پاس فریز درج کریں",
+  "askpass.enterPin": "PIN درج کریں",
+  "askpass.enterResponse": "جواب درج کریں",
   "askpass.deny": "مسترد کریں",
   "askpass.allow": "اجازت دیں",
   "askpass.dismiss": "خارج کریں",
-  "askpass.passphrase": "پاس فریز",
-  "askpass.pin": "PIN",
-  "askpass.save": "پاس ورڈ مینیجر میں محفوظ کریں"
+  "askpass.save": "کی رنگ میں محفوظ کریں"
 }

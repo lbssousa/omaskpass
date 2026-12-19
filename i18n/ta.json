@@ -1,9 +1,16 @@
 {
-  "askpass.touchSecurityKey": "உங்கள் பாதுகாப்பு விசையைத் தொடவும்",
+  "askpass.unlockKey": "SSH விசையைத் திற",
+  "askpass.unlockSecurityKey": "பாதுகாப்பு விசையைத் திற",
+  "askpass.sshLogin": "SSH வழியாக உள்நுழை",
+  "askpass.verifyHostKey": "ஹோஸ்ட் விசையைச் சரிபார்",
+  "askpass.acceptHostKeys": "புதுப்பிக்கப்பட்ட ஹோஸ்ட் விசைகளை ஏற்றுக்கொள்",
+  "askpass.allowKey": "SSH விசையைப் பயன்படுத்த அனுமதிக்கவா?",
+  "askpass.useSecurityKey": "பாதுகாப்பு விசையைப் பயன்படுத்து",
+  "askpass.enterPassphrase": "கடவுச்சொற்றொடரை உள்ளிடவும்",
+  "askpass.enterPin": "PIN ஐ உள்ளிடவும்",
+  "askpass.enterResponse": "பதிலை உள்ளிடவும்",
   "askpass.deny": "நிராகரி",
   "askpass.allow": "அனுமதி",
   "askpass.dismiss": "மூடு",
-  "askpass.passphrase": "கடவுச்சொற்றொடர்",
-  "askpass.pin": "PIN",
-  "askpass.save": "கடவுச்சொல் நிர்வாகியில் சேமி"
+  "askpass.save": "சாவிக்கொத்தில் சேமி"
 }

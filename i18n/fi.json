@@ -1,9 +1,16 @@
 {
-  "askpass.touchSecurityKey": "Kosketa suojausavainta",
+  "askpass.unlockKey": "Avaa SSH-avain",
+  "askpass.unlockSecurityKey": "Avaa suojausavain",
+  "askpass.sshLogin": "Kirjaudu SSH:lla",
+  "askpass.verifyHostKey": "Vahvista isäntäavain",
+  "askpass.acceptHostKeys": "Hyväksy päivitetyt isäntäavaimet",
+  "askpass.allowKey": "Sallitaanko SSH-avaimen käyttö?",
+  "askpass.useSecurityKey": "Käytä suojausavainta",
+  "askpass.enterPassphrase": "Anna tunnuslause",
+  "askpass.enterPin": "Anna PIN-koodi",
+  "askpass.enterResponse": "Anna vastaus",
   "askpass.deny": "Hylkää",
   "askpass.allow": "Salli",
   "askpass.dismiss": "Hylkää",
-  "askpass.passphrase": "Tunnuslause",
-  "askpass.pin": "PIN",
-  "askpass.save": "Tallenna salasanojen hallintaan"
+  "askpass.save": "Tallenna avainnippuun"
 }

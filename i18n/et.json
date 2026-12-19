@@ -1,9 +1,16 @@
 {
-  "askpass.touchSecurityKey": "Puuduta turvavõtit",
+  "askpass.unlockKey": "Ava SSH-võti",
+  "askpass.unlockSecurityKey": "Ava turvavõti",
+  "askpass.sshLogin": "Logi sisse SSH kaudu",
+  "askpass.verifyHostKey": "Kontrolli hostivõtit",
+  "askpass.acceptHostKeys": "Nõustu uuendatud hostivõtmetega",
+  "askpass.allowKey": "Kas lubada SSH-võtme kasutamine?",
+  "askpass.useSecurityKey": "Kasuta turvavõtit",
+  "askpass.enterPassphrase": "Sisesta paroolifraas",
+  "askpass.enterPin": "Sisesta PIN-kood",
+  "askpass.enterResponse": "Sisesta vastus",
   "askpass.deny": "Keeldu",
   "askpass.allow": "Luba",
   "askpass.dismiss": "Sulge",
-  "askpass.passphrase": "Paroolifraas",
-  "askpass.pin": "PIN",
-  "askpass.save": "Salvesta paroolihaldurisse"
+  "askpass.save": "Salvesta võtmerõngasse"
 }

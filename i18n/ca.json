@@ -1,9 +1,16 @@
 {
-  "askpass.touchSecurityKey": "Toca la clau de seguretat",
+  "askpass.unlockKey": "Desbloqueja la clau SSH",
+  "askpass.unlockSecurityKey": "Desbloqueja la clau de seguretat",
+  "askpass.sshLogin": "Inicia sessió per SSH",
+  "askpass.verifyHostKey": "Verifica la clau de l'amfitrió",
+  "askpass.acceptHostKeys": "Accepta les claus actualitzades de l'amfitrió",
+  "askpass.allowKey": "Vols permetre l'ús de la clau SSH?",
+  "askpass.useSecurityKey": "Usa la clau de seguretat",
+  "askpass.enterPassphrase": "Introdueix la frase de pas",
+  "askpass.enterPin": "Introdueix el PIN",
+  "askpass.enterResponse": "Introdueix la resposta",
   "askpass.deny": "Denega",
   "askpass.allow": "Permet",
   "askpass.dismiss": "Descarta",
-  "askpass.passphrase": "Frase de pas",
-  "askpass.pin": "PIN",
-  "askpass.save": "Desa al gestor de contrasenyes"
+  "askpass.save": "Desa a l'anell de claus"
 }

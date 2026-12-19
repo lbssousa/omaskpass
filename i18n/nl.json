@@ -1,9 +1,16 @@
 {
-  "askpass.touchSecurityKey": "Raak je beveiligingssleutel aan",
+  "askpass.unlockKey": "SSH-sleutel ontgrendelen",
+  "askpass.unlockSecurityKey": "Beveiligingssleutel ontgrendelen",
+  "askpass.sshLogin": "Inloggen via SSH",
+  "askpass.verifyHostKey": "Hostsleutel verifiëren",
+  "askpass.acceptHostKeys": "Bijgewerkte hostsleutels accepteren",
+  "askpass.allowKey": "Gebruik van SSH-sleutel toestaan?",
+  "askpass.useSecurityKey": "Beveiligingssleutel gebruiken",
+  "askpass.enterPassphrase": "Wachtwoordzin invoeren",
+  "askpass.enterPin": "Pincode invoeren",
+  "askpass.enterResponse": "Antwoord invoeren",
   "askpass.deny": "Weigeren",
   "askpass.allow": "Toestaan",
   "askpass.dismiss": "Sluiten",
-  "askpass.passphrase": "Wachtwoordzin",
-  "askpass.pin": "PIN",
-  "askpass.save": "Opslaan in wachtwoordbeheerder"
+  "askpass.save": "Opslaan in sleutelbos"
 }

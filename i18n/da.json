@@ -1,9 +1,16 @@
 {
-  "askpass.touchSecurityKey": "Rør ved din sikkerhedsnøgle",
+  "askpass.unlockKey": "Lås SSH-nøgle op",
+  "askpass.unlockSecurityKey": "Lås sikkerhedsnøgle op",
+  "askpass.sshLogin": "Log ind via SSH",
+  "askpass.verifyHostKey": "Bekræft værtsnøgle",
+  "askpass.acceptHostKeys": "Accepter opdaterede værtsnøgler",
+  "askpass.allowKey": "Tillad brug af SSH-nøgle?",
+  "askpass.useSecurityKey": "Brug sikkerhedsnøgle",
+  "askpass.enterPassphrase": "Indtast adgangssætning",
+  "askpass.enterPin": "Indtast PIN-kode",
+  "askpass.enterResponse": "Indtast svar",
   "askpass.deny": "Afvis",
   "askpass.allow": "Tillad",
   "askpass.dismiss": "Afvis",
-  "askpass.passphrase": "Adgangssætning",
-  "askpass.pin": "PIN",
-  "askpass.save": "Gem i adgangskodehåndtering"
+  "askpass.save": "Gem i nøgleringen"
 }

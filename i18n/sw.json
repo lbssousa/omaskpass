@@ -1,9 +1,16 @@
 {
-  "askpass.touchSecurityKey": "Gusa ufunguo wako wa usalama",
+  "askpass.unlockKey": "Fungua ufunguo wa SSH",
+  "askpass.unlockSecurityKey": "Fungua ufunguo wa usalama",
+  "askpass.sshLogin": "Ingia kupitia SSH",
+  "askpass.verifyHostKey": "Thibitisha ufunguo wa seva",
+  "askpass.acceptHostKeys": "Kubali funguo za seva zilizosasishwa",
+  "askpass.allowKey": "Ruhusu matumizi ya ufunguo wa SSH?",
+  "askpass.useSecurityKey": "Tumia ufunguo wa usalama",
+  "askpass.enterPassphrase": "Weka kauli ya siri",
+  "askpass.enterPin": "Weka PIN",
+  "askpass.enterResponse": "Weka jibu",
   "askpass.deny": "Kataa",
   "askpass.allow": "Ruhusu",
   "askpass.dismiss": "Ondoa",
-  "askpass.passphrase": "Kauli ya siri",
-  "askpass.pin": "PIN",
-  "askpass.save": "Hifadhi kwenye kidhibiti cha nywila"
+  "askpass.save": "Hifadhi kwenye pete ya funguo"
 }

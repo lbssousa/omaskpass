@@ -1,9 +1,16 @@
 {
-  "askpass.touchSecurityKey": "Güvenlik anahtarınıza dokunun",
+  "askpass.unlockKey": "SSH anahtarının kilidini aç",
+  "askpass.unlockSecurityKey": "Güvenlik anahtarının kilidini aç",
+  "askpass.sshLogin": "SSH ile oturum aç",
+  "askpass.verifyHostKey": "Sunucu anahtarını doğrula",
+  "askpass.acceptHostKeys": "Güncellenen sunucu anahtarlarını kabul et",
+  "askpass.allowKey": "SSH anahtarının kullanımına izin verilsin mi?",
+  "askpass.useSecurityKey": "Güvenlik anahtarını kullan",
+  "askpass.enterPassphrase": "Parola cümlesini girin",
+  "askpass.enterPin": "PIN girin",
+  "askpass.enterResponse": "Yanıtı girin",
   "askpass.deny": "Reddet",
   "askpass.allow": "İzin ver",
   "askpass.dismiss": "Kapat",
-  "askpass.passphrase": "Parola Cümlesi",
-  "askpass.pin": "PIN",
-  "askpass.save": "Parola yöneticisine kaydet"
+  "askpass.save": "Anahtarlığa kaydet"
 }
