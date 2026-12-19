@@ -9,6 +9,7 @@
   "askpass.enterPassphrase": "Inserisci passphrase",
   "askpass.enterPin": "Inserisci PIN",
   "askpass.enterResponse": "Inserisci risposta",
+  "askpass.username": "Nome utente",
   "askpass.deny": "Nega",
   "askpass.allow": "Consenti",
   "askpass.dismiss": "Ignora",

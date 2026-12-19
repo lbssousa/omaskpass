@@ -9,6 +9,7 @@
   "askpass.enterPassphrase": "パスフレーズを入力",
   "askpass.enterPin": "PIN を入力",
   "askpass.enterResponse": "応答を入力",
+  "askpass.username": "ユーザー名",
   "askpass.deny": "拒否",
   "askpass.allow": "許可",
   "askpass.dismiss": "閉じる",

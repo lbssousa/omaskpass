@@ -9,6 +9,7 @@
   "askpass.enterPassphrase": "암호 문구 입력",
   "askpass.enterPin": "PIN 입력",
   "askpass.enterResponse": "응답 입력",
+  "askpass.username": "사용자 이름",
   "askpass.deny": "거부",
   "askpass.allow": "허용",
   "askpass.dismiss": "닫기",

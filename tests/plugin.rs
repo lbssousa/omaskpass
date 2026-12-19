@@ -201,6 +201,15 @@ fn plugin_protocol() {
     drop(question);
     thread::sleep(Duration::from_millis(500));
 
+    // And so does Git's username prompt.
+    let mut username = send(
+        &socket,
+        b"{\"v\":3,\"mode\":\"text\",\"prompt\":\"Username for 'https://github.com':\"}\n",
+    );
+    assert!(dialog_is_open(&mut username));
+    drop(username);
+    thread::sleep(Duration::from_millis(500));
+
     // A notification other than a key's touch goes to the shell's
     // notifications (notify-send) and leaves the dialog free.
     let mut notice = send(

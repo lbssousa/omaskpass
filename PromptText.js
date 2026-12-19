@@ -17,9 +17,13 @@
 // ssh-keygen's, a prompt from another program) keeps its own words: its
 // first line heads the pill and the others follow.
 //
+// Git's HTTPS username prompt, "Username for 'https://host': ", isn't
+// OpenSSH's and keeps its own words too, but is typed visibly.
+//
 // Prompts reach the dialog sanitized by the binary and are shown as plain
-// text; this only reads them. The binary tells yes/no questions apart
-// (mode "text"); src/request.rs and src/keyring.rs read the same prompts.
+// text; this only reads them. The binary tells yes/no questions and Git's
+// username prompt apart (mode "text"); src/request.rs and src/keyring.rs
+// read the same prompts.
 
 // Runs of white space, newlines included, as one space.
 function singleLine(text) {
@@ -71,13 +75,36 @@ function translated(kind, key, heading, details, retry) {
   return { kind: kind, headingKey: key, heading: heading, details: details, retry: !!retry }
 }
 
+// ssh-keygen's other passphrase prompts, as lines() leaves them.
+var NEW_PASSPHRASES = ["Enter old passphrase:", "Enter same passphrase again:"]
+
+// Password prompts of other kinds, as lines() leaves them: ssh's when the
+// server asks to change the password, ssh-add's lock password (asked
+// twice: "Again:"), the binary's fallback with no prompt, Git's over
+// HTTPS, and a keyboard-interactive server's plain "Password:".
+var OTHER_PASSWORDS = [
+  /^Enter [^\s@']+@[^\s']+'s (old|new) password:$/,
+  /^Retype [^\s@']+@[^\s']+'s new password:$/,
+  /^Enter lock password:$/,
+  /^Again:$/,
+  /^Enter password:$/,
+  /^Password( for '.+')?:$/,
+  /^\([^()\s]*@[^()\s]*\) Password:$/i
+]
+
 // A passphrase, PIN or password prompt, or something unknown to type.
 function secretPrompt(all) {
   if (all.length !== 1) return ownWords("unknown", all)
   var line = all[0]
   var m
-  // ssh-keygen asking for a key's new passphrase isn't unlocking anything.
-  if (/\(empty for no passphrase\)/.test(line)) return ownWords("unknown", all)
+  // ssh-keygen setting or changing a key's passphrase isn't unlocking
+  // anything: its own words, over a passphrase field.
+  if (/\(empty for no passphrase\)/.test(line) || NEW_PASSPHRASES.indexOf(line) !== -1)
+    return ownWords("passphrase", all)
+  // Passwords that aren't a login: changing one, locking ssh-agent, Git's
+  // and a server's. Their own words, over a password field.
+  if (OTHER_PASSWORDS.some(function(re) { return re.test(line) }))
+    return ownWords("password", all)
   if ((m = /^(Enter passphrase for|Bad passphrase, try again for) (.+?)\s*:$/.exec(line))) {
     var subject = m[2].replace(/ \(will confirm each use\)$/, "")
     subject = unquoted(subject.replace(/^key /, ""))
@@ -97,9 +124,15 @@ function secretPrompt(all) {
   return ownWords("unknown", all)
 }
 
+// Git's prompt for an HTTPS username (src/request.rs is_username_prompt).
+function isUsername(all) {
+  return all.length === 1 && (all[0] === "Username:" || /^Username for '.+':$/.test(all[0]))
+}
+
 // One of OpenSSH's yes/no questions: its last line is the question, and
-// the lines above it name the host and its key.
+// the lines above it name the host and its key. Or Git's username prompt.
 function question(all) {
+  if (isUsername(all)) return ownWords("username", all)
   if (all.length === 0) return translated("question", "askpass.verifyHostKey", "Verify host key", [], false)
   var last = all[all.length - 1]
   var above = all.slice(0, -1)
@@ -130,8 +163,8 @@ function notification(all) {
 // What a request asks for: { kind, headingKey, heading, details, retry },
 // for a question, fingerprint (whether it takes one), and for a PIN,
 // touchAfter (the key waits for its touch once the PIN is in). kind is
-// passphrase, pin, password or unknown (typed in secret), question (typed
-// visibly), confirm, touch or notify. heading is the English fallback for
+// passphrase, pin, password or unknown (typed in secret), question or
+// username (typed visibly), confirm, touch or notify. heading is the English fallback for
 // headingKey, or the prompt's own words when headingKey is "".
 function classify(mode, prompt) {
   var all = lines(prompt)

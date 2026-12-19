@@ -9,6 +9,7 @@
   "askpass.enterPassphrase": "Skriv inn passfrase",
   "askpass.enterPin": "Skriv inn PIN-kode",
   "askpass.enterResponse": "Skriv inn svar",
+  "askpass.username": "Brukernavn",
   "askpass.deny": "Avslå",
   "askpass.allow": "Tillat",
   "askpass.dismiss": "Avvis",

@@ -21,7 +21,8 @@ pub enum Mode {
     /// until OpenSSH kills us with SIGTERM.
     Notify,
     /// No hint, but one of OpenSSH's own yes/no questions (see
-    /// [`split_question`]): ask with the answer visible and print it.
+    /// [`split_question`]) or Git's username prompt (see
+    /// [`is_username_prompt`]): ask with the answer visible and print it.
     Text,
 }
 
@@ -57,6 +58,23 @@ fn split_question(prompt: &str) -> Option<(&str, &'static str)> {
     Some((above, question))
 }
 
+/// Git's prompt for an HTTPS username, when it runs this as its askpass
+/// (`GIT_ASKPASS`, `core.askPass` or, failing those, `SSH_ASKPASS`):
+/// `Username for '<url>': `, or `Username: ` with no URL. Git asks it with
+/// the answer echoed, which never reaches the askpass, so only its text
+/// tells. It is the whole prompt, on one line: anything else stays secret.
+fn is_username_prompt(prompt: &str) -> bool {
+    let prompt = prompt.trim_end();
+    if prompt.contains(['\n', '\r']) {
+        return false;
+    }
+    prompt == "Username:"
+        || prompt
+            .strip_prefix("Username for '")
+            .and_then(|rest| rest.strip_suffix("':"))
+            .is_some_and(|url| !url.is_empty())
+}
+
 impl Mode {
     /// Anything but the two hints OpenSSH sends is a passphrase request,
     /// which is the only mode that never grants anything without the user
@@ -70,10 +88,13 @@ impl Mode {
     }
 
     /// Turns a passphrase request into [`Mode::Text`] when the prompt is
-    /// one of OpenSSH's yes/no questions; other modes stay as they are.
+    /// one of OpenSSH's yes/no questions or Git's username prompt; other
+    /// modes stay as they are.
     pub fn for_prompt(self, prompt: &str) -> Mode {
         match self {
-            Mode::Passphrase if split_question(prompt).is_some() => Mode::Text,
+            Mode::Passphrase if split_question(prompt).is_some() || is_username_prompt(prompt) => {
+                Mode::Text
+            }
             mode => mode,
         }
     }
@@ -223,6 +244,54 @@ mod tests {
                 "{prompt:?}"
             );
         }
+    }
+
+    #[test]
+    fn gits_username_prompt_is_asked_as_text() {
+        for prompt in [
+            "Username for 'https://github.com': ",
+            "Username for 'https://example.com/group/repo.git': ",
+            "Username for 'https://github.com':",
+            "Username: ",
+        ] {
+            assert_eq!(
+                Mode::Passphrase.for_prompt(prompt),
+                Mode::Text,
+                "{prompt:?}"
+            );
+        }
+        let line = encode_request(Mode::Text, "Username for 'https://github.com': ", false);
+        assert_eq!(
+            line,
+            b"{\"v\":3,\"mode\":\"text\",\"prompt\":\"Username for 'https://github.com':\"}\n"
+        );
+    }
+
+    #[test]
+    fn prompts_like_gits_username_prompt_stay_secret() {
+        for prompt in [
+            "Password for 'https://me@github.com': ",
+            "Password: ",
+            "Username for '': ",
+            "Username for 'https://github.com'",
+            "Username for 'https://github.com': x",
+            "username for 'https://github.com': ",
+            "(me@host) Username for 'https://github.com': ",
+            "Enter passphrase for /k\nUsername for 'https://github.com': ",
+            "Username for 'https://github.com\n': ",
+            "Username for 'https://github.com\r': ",
+            "Enter passphrase for Username for 'x': ",
+        ] {
+            assert_eq!(
+                Mode::Passphrase.for_prompt(prompt),
+                Mode::Passphrase,
+                "{prompt:?}"
+            );
+        }
+        assert_eq!(
+            Mode::Confirm.for_prompt("Username for 'https://github.com': "),
+            Mode::Confirm
+        );
     }
 
     #[test]

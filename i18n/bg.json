@@ -9,6 +9,7 @@
   "askpass.enterPassphrase": "Въведи паролна фраза",
   "askpass.enterPin": "Въведи PIN",
   "askpass.enterResponse": "Въведи отговор",
+  "askpass.username": "Потребителско име",
   "askpass.deny": "Отказ",
   "askpass.allow": "Разрешаване",
   "askpass.dismiss": "Затвори",
