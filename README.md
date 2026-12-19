@@ -8,6 +8,15 @@ It asks for passphrases and FIDO PINs, asks OpenSSH's yes/no host key
 questions, confirms `ssh-add -c` key uses, and shows security key touch
 requests, in the same overlay as the shell's polkit agent.
 
+Every dialog has the polkit agent's anatomy: a title pill saying what is
+asked for (**Unlock SSH key**, **Verify host key**, **Use security key**…,
+in your language) with the key, account or host it's about under it in
+OpenSSH's own words; a one-row card (a field, **Deny** / **Allow**, or
+polkit's own security key icon); and a **Cancel** pill under it once the
+pointer moves. Escape cancels too. Prompts OpenSSH doesn't write from its
+own fixed text (a server's keyboard-interactive questions, for one) keep
+their own words in the pill, untranslated.
+
 omaskpass was called **ssh-askpass-omarchy** until 0.2.0. The binary,
 socket, environment variable (`SSH_ASKPASS_OMARCHY_SOCKET` →
 `OMASKPASS_SOCKET`) and shell plugin (`lbssousa.ssh_askpass` →
@@ -26,10 +35,10 @@ OpenSSH tells the askpass what it wants through `SSH_ASKPASS_PROMPT`:
 
 | `SSH_ASKPASS_PROMPT` | When | Dialog | Result |
 |---|---|---|---|
-| unset | passphrases, FIDO PINs (`Enter PIN for … key …`) | password field | passphrase on stdout |
+| unset | passphrases, FIDO PINs (`Enter PIN for … key …`), server passwords | password field; a passphrase asked again (`Bad passphrase, try again…`) opens marked wrong, as polkit's | passphrase on stdout |
 | unset, prompt is a yes/no question | unknown host keys (`Are you sure you want to continue connecting (yes/no/[fingerprint])?`), `UpdateHostKeys=ask` | plain text field | answer on stdout |
 | `confirm` | ssh-agent using a key added with `ssh-add -c` | **Deny** / **Allow** (Enter does not allow) | exit 0 allows, exit 1 denies |
-| `none` | notifications, e.g. `Confirm user presence for key …` | **Touch your security key** card for user-presence prompts; a message with **Dismiss** otherwise | OpenSSH kills the askpass (SIGTERM) when it's done, which closes the dialog |
+| `none` | notifications, e.g. `Confirm user presence for key …` | polkit's security key icon for user-presence prompts; otherwise an ordinary shell notification (`notify-send`), which leaves the dialog free | OpenSSH kills the askpass (SIGTERM) when it's done, which closes the dialog (a notification already on screen stays until it expires); dismissing a notification exits 1. Without `notify-send`, the message shows in the dialog with **Dismiss** |
 
 OpenSSH asks its yes/no questions with the answer echoed, but that
 never reaches the askpass: it gets no hint, as for a passphrase. So the
@@ -39,8 +48,8 @@ binary recognizes them by their text: a prompt whose last line is
 `Please type 'yes', 'no' or the fingerprint:` or
 `Accept updated hostkeys? (yes/no):`. Passphrase and PIN prompts end in
 `:` right after a key path, which may hold a newline, so `:` questions
-only count as the whole prompt. The question always stays on the card's
-last line, however many other names for the key OpenSSH lists above it.
+only count as the whole prompt. The question always stays on the
+prompt's last line, however many other names for the key OpenSSH lists above it.
 
 The touch dialog shows up only when OpenSSH runs the askpass, never for other
 FIDO uses such as WebAuthn in a browser. If ssh-agent does the signing, it
@@ -55,7 +64,8 @@ running the askpass, whenever ssh runs in one, even with
 
 The dialog can save a key's passphrase in your keyring, and omaskpass then
 answers OpenSSH without asking. The option is off for every prompt until
-you turn it on (click it, or Tab and Space).
+you turn it on (**Save in keyring** under the field: click it, or Tab
+and Space).
 
 - **Keyrings:** anything that provides the Secret Service
   (`org.freedesktop.secrets`): GNOME Keyring, oo7, KWallet. omaskpass

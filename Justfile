@@ -47,16 +47,21 @@ dev language="":
     fi
     OMASKPASS_SOCKET={{dev_socket}} quickshell -p "$dir"
 
-# Send a sample request (passphrase, confirm, touch or hostkey) through `just dev`.
-# touch stays up for 5s, then gets killed the way OpenSSH does it.
+# Send a sample request (passphrase, retry, pin, password, confirm, touch,
+# notify or hostkey) through `just dev`. touch and notify stay up for 5s, then
+# get killed the way OpenSSH does it.
 try mode="passphrase":
     cargo build -q
     export OMASKPASS_SOCKET={{dev_socket}}; \
     case "{{mode}}" in \
-      passphrase) target/debug/omaskpass "Enter PIN for ED25519-SK key ~/.ssh/id_ed25519_sk:"; echo " (exit $?)" ;; \
+      passphrase) target/debug/omaskpass "Enter passphrase for key '$HOME/.ssh/id_example': "; echo " (exit $?)" ;; \
+      retry) target/debug/omaskpass "Bad passphrase, try again for $HOME/.ssh/id_example: "; echo " (exit $?)" ;; \
+      pin) target/debug/omaskpass "Enter PIN for ED25519-SK key ~/.ssh/id_ed25519_sk:"; echo " (exit $?)" ;; \
+      password) target/debug/omaskpass "$USER@example.com's password: "; echo " (exit $?)" ;; \
       confirm) SSH_ASKPASS_PROMPT=confirm target/debug/omaskpass $'Allow use of key ~/.ssh/id_ed25519?\nKey fingerprint SHA256:example.'; echo "exit $?" ;; \
       hostkey) target/debug/omaskpass $'The authenticity of host \'example.com (192.0.2.1)\' can\'t be established.\nED25519 key fingerprint is: SHA256:example.\nAre you sure you want to continue connecting (yes/no/[fingerprint])? '; echo " (exit $?)" ;; \
       touch) SSH_ASKPASS_PROMPT=none timeout -s TERM 5 target/debug/omaskpass "Confirm user presence for key ED25519-SK SHA256:example"; echo "exit $?" ;; \
+      notify) SSH_ASKPASS_PROMPT=none timeout -s TERM 5 target/debug/omaskpass $'A notice from OpenSSH\nwith a second line'; echo "exit $?" ;; \
       *) echo "unknown mode: {{mode}}" >&2; exit 1 ;; \
     esac
 
