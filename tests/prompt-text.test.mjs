@@ -38,6 +38,11 @@ test("PINs name the key or token", () => {
   assert.deepEqual(pill("passphrase", "Enter PIN for ED25519-SK key /k/sk: "),
     { kind: "pin", key: "askpass.unlockSecurityKey", heading: "Unlock security key", details: ["ED25519-SK key /k/sk"], retry: false })
   assert.deepEqual(pill("passphrase", "Enter PIN for 'My token': ").details, ["My token"])
+  // ssh-agent, for a verify-required key: the PIN and the touch at once.
+  assert.deepEqual(pill("passphrase", "Enter PIN and confirm user presence for ED25519-SK key SHA256:abc: "),
+    { kind: "pin", key: "askpass.unlockSecurityKey", heading: "Unlock security key", details: ["ED25519-SK key SHA256:abc"], retry: false })
+  assert.equal(PromptText.classify("passphrase", "Enter PIN and confirm user presence for ED25519-SK key SHA256:abc: ").touchAfter, true)
+  assert.equal(PromptText.classify("passphrase", "Enter PIN for ED25519-SK key /k/sk: ").touchAfter, false)
 })
 
 test("server passwords name the account", () => {

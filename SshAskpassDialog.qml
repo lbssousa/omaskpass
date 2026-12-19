@@ -1,5 +1,6 @@
 import QtQuick
 import Quickshell
+import Quickshell.Io
 import Quickshell.Wayland
 import qs.Commons
 import qs.Commons as Commons
@@ -34,6 +35,10 @@ Item {
   property int shakeOffset: 0
   // The Cancel pill under the card, shown once the pointer moves.
   property bool cancelRevealed: false
+  // The PIN is in and the key waits for its touch, which OpenSSH asks
+  // nothing for (ssh-agent's "Enter PIN and confirm user presence"): the
+  // card shows polkit's security key square until the touch is over.
+  property bool awaitingTouch: false
 
   property string fontFamily: Style.font.menuFamily
   property color accent: Commons.Color.polkit.accent
@@ -50,9 +55,10 @@ Item {
   readonly property bool typed: mode === "passphrase" || mode === "text"
   // A lone glyph in a square: a security key's touch, or a notification the
   // shell's notifications couldn't show.
-  readonly property bool glyphCard: info.kind === "touch" || info.kind === "notify"
+  readonly property bool glyphCard: info.kind === "touch" || info.kind === "notify" || awaitingTouch
   readonly property bool choiceCard: mode === "confirm"
-  readonly property string heading: info.headingKey !== ""
+  readonly property string heading: awaitingTouch ? strings.t("askpass.useSecurityKey", "Use security key")
+    : info.headingKey !== ""
     ? strings.t(info.headingKey, info.heading)
     : (info.heading !== "" ? info.heading : "OpenSSH")
   readonly property var details: info.details
@@ -60,6 +66,8 @@ Item {
   // answer with, so its pill (Dismiss) is always there.
   readonly property bool offersCancelPill: !choiceCard
   readonly property bool cancelPillShown: offersCancelPill && (cancelRevealed || info.kind === "notify")
+  // Nothing is left to cancel once the PIN is sent: the pill only dismisses.
+  readonly property bool dismissOnly: info.kind === "notify" || awaitingTouch
 
   // One row, and the option to save a passphrase under the field when
   // it's offered: the only thing a card ever adds to polkit's.
@@ -87,6 +95,7 @@ Item {
   }
 
   function open(req) {
+    stopAwaitingTouch()
     closeTimer.stop()
     closing = false
     mode = String(req.mode || "passphrase")
@@ -103,6 +112,7 @@ Item {
   }
 
   function close() {
+    stopAwaitingTouch()
     clearInputs()
     if (!shown) return
     closing = true
@@ -128,17 +138,45 @@ Item {
 
   function respond(result) {
     if (!shown) return
+    // Escape, Enter, a click or the pill only take the touch square away.
+    if (awaitingTouch) {
+      close()
+      return
+    }
     // Only an answered prompt hands the typed text over; a cancel or a
     // confirmation never touches it.
     var password = result === "ok" && typed ? passwordField.input.text : ""
     var save = result === "ok" && offerSave && saveChecked
-    close()
+    if (result === "ok" && info.touchAfter) {
+      clearInputs()
+      startAwaitingTouch()
+    } else close()
     finished(result, password, save)
+  }
+
+  // OpenSSH runs ssh-sk-helper to talk to the key, the touch included: the
+  // square stays while one runs, and goes when it's over, or if none came up
+  // within a few seconds. Never for longer than a key waits for its touch.
+  function startAwaitingTouch() {
+    awaitingTouch = true
+    hideCancel()
+    touchWatch.seen = false
+    touchWatch.since = Date.now()
+    touchPoll.start()
+    touchLimit.restart()
+    keyCatcher.forceActiveFocus()
+  }
+
+  function stopAwaitingTouch() {
+    awaitingTouch = false
+    touchPoll.stop()
+    touchLimit.stop()
   }
 
   function refocus() {
     if (!shown) return
-    if (typed) {
+    if (awaitingTouch) keyCatcher.forceActiveFocus()
+    else if (typed) {
       if (!saveRow.activeFocus) passwordField.input.forceActiveFocus()
     } else if (choiceCard) {
       if (!allowButton.activeFocus) denyButton.forceActiveFocus()
@@ -151,6 +189,32 @@ Item {
     errorTimer.restart()
     shakeAnimation.restart()
     Qt.callLater(refocus)
+  }
+
+  Timer {
+    id: touchPoll
+    interval: 300
+    repeat: true
+    onTriggered: if (!touchWatch.running) touchWatch.running = true
+  }
+
+  Timer {
+    id: touchLimit
+    interval: 30000
+    repeat: false
+    onTriggered: if (root.awaitingTouch) root.close()
+  }
+
+  Process {
+    id: touchWatch
+    property bool seen: false
+    property double since: 0
+    command: ["pgrep", "-x", "ssh-sk-helper"]
+    onExited: function(exitCode) {
+      if (!root.awaitingTouch) return
+      if (exitCode === 0) seen = true
+      else if (seen || Date.now() - since > 3000) root.close()
+    }
   }
 
   Timer {
@@ -357,7 +421,7 @@ Item {
         width: Math.round(root.fieldHeight * 0.7)
         height: width
         visible: root.glyphCard
-        text: root.info.kind === "touch" ? "\ueb11" : "\uf05a"
+        text: root.info.kind === "notify" && !root.awaitingTouch ? "\uf05a" : "\ueb11"
         fontFamily: root.fontFamily
         fontSize: Math.round(root.fieldHeight * 0.7)
         color: root.accent
@@ -592,7 +656,7 @@ Item {
         id: cancelText
         textFormat: Text.PlainText
         anchors.centerIn: parent
-        text: root.info.kind === "notify" ? strings.t("askpass.dismiss", "Dismiss") : I18n.t("common.cancel", "Cancel")
+        text: root.dismissOnly ? strings.t("askpass.dismiss", "Dismiss") : I18n.t("common.cancel", "Cancel")
         color: root.foreground
         opacity: cancelMouse.containsMouse ? 1.0 : 0.72
         font.family: root.fontFamily

@@ -7,6 +7,8 @@
 //
 //   "Enter passphrase for key '/k/id': "  -> Unlock SSH key / /k/id
 //   "Enter PIN for ED25519-SK key /k/sk: " -> Unlock security key / ED25519-SK key /k/sk
+//   "Enter PIN and confirm user presence for ED25519-SK key SHA256:x: " (ssh-agent)
+//                                          -> Unlock security key / ED25519-SK key SHA256:x
 //   "Confirm user presence for key ED25519-SK SHA256:x"
 //                                          -> Use security key / ED25519-SK SHA256:x
 //
@@ -83,8 +85,13 @@ function secretPrompt(all) {
   }
   if (/^Enter passphrase\s*:$/.test(line))
     return translated("passphrase", "askpass.unlockKey", "Unlock SSH key", [], false)
-  if ((m = /^Enter PIN for (.+?)\s*:$/.exec(line)))
-    return translated("pin", "askpass.unlockSecurityKey", "Unlock security key", [unquoted(m[1])], false)
+  // ssh-agent asks for a verify-required key's PIN and its touch at once.
+  if ((m = /^Enter PIN (and confirm user presence )?for (.+?)\s*:$/.exec(line))) {
+    var pin = translated("pin", "askpass.unlockSecurityKey", "Unlock security key", [unquoted(m[2])], false)
+    // The touch comes after the PIN, and OpenSSH asks nothing more for it.
+    pin.touchAfter = !!m[1]
+    return pin
+  }
   if ((m = /^([^\s@']+@[^\s']+)'s password\s*:$/.exec(line)))
     return translated("password", "askpass.sshLogin", "Log in over SSH", [m[1]], false)
   return ownWords("unknown", all)
@@ -121,7 +128,8 @@ function notification(all) {
 }
 
 // What a request asks for: { kind, headingKey, heading, details, retry },
-// and for a question, fingerprint (whether it takes one). kind is
+// for a question, fingerprint (whether it takes one), and for a PIN,
+// touchAfter (the key waits for its touch once the PIN is in). kind is
 // passphrase, pin, password or unknown (typed in secret), question (typed
 // visibly), confirm, touch or notify. heading is the English fallback for
 // headingKey, or the prompt's own words when headingKey is "".

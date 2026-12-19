@@ -21,6 +21,12 @@ tagged.
 - A security key's touch shows the polkit agent's own security key icon
   in a small square. It no longer pulses, and the "Touch your security
   key" title is gone.
+- A FIDO key that needs its PIN (verify-required) gets the PIN card, and
+  then the security key square while it waits for the touch: ssh-agent
+  asks for both at once ("Enter PIN and confirm user presence") and
+  nothing more for the touch. The square goes when OpenSSH's
+  `ssh-sk-helper` is done with the key, on Escape or a click, or after
+  30 seconds.
 - The option to save a passphrase now reads "Save in keyring".
 - OpenSSH's other notifications are ordinary shell notifications
   (`notify-send`) and no longer take the dialog, so a passphrase asked
