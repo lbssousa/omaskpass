@@ -7,6 +7,8 @@ tagged.
 
 ## [Unreleased]
 
+## [0.6.0] - 2026-12-19
+
 ### Changed
 - Every dialog now has the polkit agent's anatomy. A title pill says what
   is asked for, in your language (Unlock SSH key, Unlock security key, Log
