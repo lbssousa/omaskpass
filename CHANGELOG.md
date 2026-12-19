@@ -7,6 +7,8 @@ tagged.
 
 ## [Unreleased]
 
+## [0.6.1] - 2026-12-19
+
 ### Fixed
 - Git's username prompt over HTTPS (`Username for 'https://github.com':`)
   gets a plain text field, with **Username** in your language as its
